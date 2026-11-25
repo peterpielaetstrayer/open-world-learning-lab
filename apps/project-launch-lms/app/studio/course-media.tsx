@@ -86,15 +86,17 @@ const mediaItems = {
 
 export function CourseMedia({ item, review = false }: { item: keyof typeof mediaItems; review?: boolean }) {
   const media = mediaItems[item];
-  return <section className="course-how" aria-label={media.title}>
-    <p><strong>{media.title}</strong></p>
+  return <section className="course-how instructional-media" aria-label={media.title}>
+    <div className="instructional-media-heading"><p className="eyebrow">Watch or read</p><p className="instructional-media-title"><strong>{media.title}</strong></p></div>
+    {item === "overview" && <p>Notice how a question becomes a project direction, and how a first action can help you decide what to do next. Read the transcript as an alternative to watching.</p>}
+    {item === "firstmove" && <p>Notice how Maya&apos;s purpose shapes her milestones, what she can do safely, and what her intended evidence could and could not show. Read the transcript as an alternative to watching.</p>}
     {item === "direction" && <p>Watch Jordan compare two school-guide ideas using relevance, feasibility and scope. Notice what she gains and what she postpones by choosing a smaller first version. In the interactive lesson that follows, apply the same lenses to Tessa’s drawing project. You can use the transcript instead of the video.</p>}
-    <video controls playsInline preload="metadata" aria-label={media.title} style={{ width: "100%", maxWidth: "50rem" }}>
+    <div className="instructional-video-frame"><video controls playsInline preload="metadata" aria-label={media.title} style={{ width: "100%", maxWidth: "50rem" }}>
       <source src={`${review ? "/review-materials" : "/media"}/${item}.mp4`} type="video/mp4" />
       <track default kind="captions" src={`${review ? "/review-materials" : "/media"}/${item}.vtt`} srcLang="en" label="English" />
       Read the transcript below for the complete lesson.
-    </video>
-    <details>
+    </video></div>
+    <details className="instructional-transcript">
       <summary>Read the transcript</summary>
       {media.scenes.map(([heading, text]) => <p key={heading}><strong>{heading}.</strong> {text}</p>)}
     </details>

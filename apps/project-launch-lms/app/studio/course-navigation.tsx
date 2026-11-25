@@ -31,35 +31,13 @@ export function CourseHome({ description, modules, activities, submissions, feed
           {beginning && <button type="button" className="feedback-button" onClick={() => submittedCount ? onModules() : onOpen(beginning.id)}>
             {instructor ? "Open first activity" : submittedCount ? "Open module pathway" : "Begin exploring"}
           </button>}
-          <button type="button" className="secondary-button" onClick={onModules}>View the module map</button>
+          {(!submittedCount || instructor) && <button type="button" className="secondary-button" onClick={onModules}>View the module map</button>}
         </div>
         <p className="course-small"><strong>Getting started:</strong> Follow the module pathway in order. You can return to readings and examples whenever you need them. Use Resources for worksheets and Discussions for course questions.</p>
-        {description && <div className="course-description"><LessonText text={description} headingLevel={3} /></div>}
-        {hasOrientation && <>
-          <p><strong>Welcome to Project Launch Lab.</strong> Start with something you are curious about. I will guide you through examples and practice, but the project direction and decisions are yours. Read the module introduction first, and return to the examples whenever you need support.</p>
-          <CourseMedia item="overview" review={review} />
-          <section aria-labelledby="course-help-heading">
-            <h3 id="course-help-heading">Meet your facilitator</h3>
-            <p>Peter Pielaet-Strayer designed Project Launch Lab for his University of San Diego Learning Design and Technology capstone. His work focuses on helping learners explore interests, make decisions, and start projects they care about.</p>
-            {review ? <p>This is a read-only faculty review of published instruction. Enrolled learners can use Discussions and private response areas in the authenticated course.</p> : <p>To contact your facilitator, open Discussions and choose Course questions for general help with directions, access, or the next step. Use your assignment response to ask project-specific questions and Feedback to read your facilitator’s published comments. Leave personal details out of discussion posts.</p>}
-          </section>
-        </>}
+
 
       </div>
 
-      <section className="course-how" aria-labelledby="course-outcomes-heading">
-        <h3 id="course-outcomes-heading">What you will learn</h3>
-        <p className="course-small">These are the six course learning outcomes from the academic design. You will build toward them through examples, practice, feedback, and project work. No prior project-building experience or AI tools are required.</p>
-        <ol>
-          <li>Identify possible starting points for learner-directed projects and define relevance, feasibility, scope, milestones, constraints and feedback checkpoints.</li>
-          <li>Evaluate possible project directions using personal relevance, feasibility and scope, explaining a meaningful tradeoff.</li>
-          <li>Formulate a personally selected project direction that is specific, manageable and supported by a reasoned rationale.</li>
-          <li>Analyze and evaluate a proposed launch plan for alignment among purpose, milestones, resources, constraints and evidence from a first test.</li>
-          <li>Develop, attempt and adjust a feasible launch plan using evidence from a safe, bounded first action and actionable feedback.</li>
-          <li>Explain why a personally chosen direction matters and identify a credible next step and support for continued effort.</li>
-        </ol>
-        <p className="course-small">For a first action that is not safe or feasible to attempt, you may document a genuine barrier, the preparation you completed, and a justified next move. Never invent an attempt to finish an assignment.</p>
-      </section>
 
       {!instructor && ordered.length > 0 && (
         <div className="course-activity-status" aria-label="Your course work status">
@@ -98,6 +76,34 @@ export function CourseHome({ description, modules, activities, submissions, feed
           })}
         </ol>
         {modules.length === 0 && <p>The instructor has not published any modules yet.</p>}
+      </section>
+
+      <section className="course-orientation-detail" aria-labelledby="course-orientation-heading">
+        <h3 id="course-orientation-heading">Your guide to the course</h3>
+        {description && <div className="course-description"><LessonText text={description} headingLevel={3} /></div>}
+        {hasOrientation && <>
+          <p><strong>Welcome to Project Launch Lab.</strong> Start with something you are curious about. I will guide you through examples and practice, but the project direction and decisions are yours. Read the module introduction first, and return to the examples whenever you need support.</p>
+          <CourseMedia item="overview" review={review} />
+          <section aria-labelledby="course-help-heading">
+            <h3 id="course-help-heading">Meet your facilitator</h3>
+            <p>Peter Pielaet-Strayer designed Project Launch Lab for his University of San Diego Learning Design and Technology capstone. His work focuses on helping learners explore interests, make decisions, and start projects they care about.</p>
+            {review ? <p>This is a read-only faculty review of published instruction. Enrolled learners can use Discussions and private response areas in the authenticated course.</p> : <p>To contact your facilitator, open Discussions and choose Course questions for general help with directions, access, or the next step. Use your assignment response to ask project-specific questions and Feedback to read your facilitator’s published comments. Leave personal details out of discussion posts.</p>}
+          </section>
+        </>}
+      </section>
+
+      <section className="course-how" aria-labelledby="course-outcomes-heading">
+        <h3 id="course-outcomes-heading">What you will learn</h3>
+        <p className="course-small">These are the six course learning outcomes from the academic design. You will build toward them through examples, practice, feedback, and project work. No prior project-building experience or AI tools are required.</p>
+        <ol>
+          <li>Identify possible starting points for learner-directed projects and define relevance, feasibility, scope, milestones, constraints and feedback checkpoints.</li>
+          <li>Evaluate possible project directions using personal relevance, feasibility and scope, explaining a meaningful tradeoff.</li>
+          <li>Formulate a personally selected project direction that is specific, manageable and supported by a reasoned rationale.</li>
+          <li>Analyze and evaluate a proposed launch plan for alignment among purpose, milestones, resources, constraints and evidence from a first test.</li>
+          <li>Develop, attempt and adjust a feasible launch plan using evidence from a safe, bounded first action and actionable feedback.</li>
+          <li>Explain why a personally chosen direction matters and identify a credible next step and support for continued effort.</li>
+        </ol>
+        <p className="course-small">For a first action that is not safe or feasible to attempt, you may document a genuine barrier, the preparation you completed, and a justified next move. Never invent an attempt to finish an assignment.</p>
       </section>
 
       {hasOrientation && <section aria-labelledby="course-assessment-heading" className="course-how">
@@ -152,6 +158,7 @@ export function LessonContext({ modules, activities, activity, criteria }: {
   return <div className="lesson-context">
     <p className="eyebrow">Module {currentModule.module_number} · {currentModule.title}</p>
     <p className="course-small">Activity {position + 1} of {lessons.length} in this module · {kind}</p>
+    <div className="lesson-sequence" aria-hidden="true">{lessons.map((item, index) => <span key={item.id} data-current={index === position ? "true" : "false"} />)}</div>
   </div>;
 }
 
@@ -169,16 +176,17 @@ export function CourseOutline({ modules, activities, criteria, selectedId, portf
       {modules.length === 0 && <p>No published modules are available yet.</p>}
       {modules.map(item => (
         <section key={item.id} className="module-outline">
-          <h3>{item.module_number}. {item.title}</h3>
+          <div className="outline-module-heading"><span className="outline-module-number" aria-hidden="true">{String(item.module_number).padStart(2, "0")}</span><h3><span className="sr-only">Module {item.module_number}: </span>{item.title}</h3></div>
           {!item.is_published && <p className="form-note">Draft module</p>}
           <ul>
-            {activities.filter(activity => activity.module_id === item.id).map(activity => (
+            {activities.filter(activity => activity.module_id === item.id).map((activity, index) => (
               <li key={activity.id}>
                 <button type="button" aria-current={selectedId === activity.id ? "page" : undefined}
                   onClick={() => onOpen(activity.id)}>
-                  {activity.title}
-                  <span>{activity.slug === "launch-portfolio" && !portfolioOpen ? "Assessment on hold" : criteria.some(criterion => criterion.activity_id === activity.id) ? "Assignment" : activityExpectsResponse(activity, criteria) ? "Practice · share response" : "Lesson"}
-                    {!activity.is_published && " · Draft"}</span>
+                  <span className="outline-activity-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="outline-activity-copy"><strong>{activity.title}</strong>
+                  <span className="outline-activity-kind">{activity.slug === "launch-portfolio" && !portfolioOpen ? "Assessment on hold" : criteria.some(criterion => criterion.activity_id === activity.id) ? "Assignment" : activityExpectsResponse(activity, criteria) ? "Practice · share response" : "Lesson"}
+                    {!activity.is_published && " · Draft"}</span></span>
                 </button>
               </li>
             ))}
@@ -191,39 +199,83 @@ export function CourseOutline({ modules, activities, criteria, selectedId, portf
   );
 }
 
-export function AssignmentList({ activities, criteria, submissions, feedback, scores = [], portfolioOpen = false, onOpen, showFeedback }: {
+export function AssignmentList({ activities, criteria, submissions, feedback, scores = [], portfolioOpen = false, onOpen, showFeedback, catalog = false, draftActivityIds = [] }: {
   activities: CourseActivity[]; criteria: RubricCriterion[]; submissions: LearnerSubmission[];
-  feedback: PublishedFeedback[]; scores?: CriterionScore[]; portfolioOpen?: boolean; onOpen: (id: string) => void; showFeedback: boolean;
+  feedback: PublishedFeedback[]; scores?: CriterionScore[]; portfolioOpen?: boolean; onOpen: (id: string) => void; showFeedback: boolean; catalog?: boolean; draftActivityIds?: readonly string[];
 }) {
   const assignments = activities.filter(activity => showFeedback
     ? activityExpectsResponse(activity, criteria)
     : criteria.some(item => item.activity_id === activity.id));
+  const records = assignments.map(activity => {
+    const submission = catalog ? undefined : submissions.find(item => item.activity_id === activity.id);
+    const review = submission ? feedback.find(item => item.submission_id === submission.id && item.published_at) : undefined;
+    const assignmentCriteria = criteria.filter(item => item.activity_id === activity.id).sort((a, b) => a.position - b.position);
+    const maximum = assignmentCriteria.reduce((total, item) => total + Number(item.maximum_points), 0);
+    const matchingScores = review ? assignmentCriteria.map(criterion =>
+      scores.find(score => score.submission_id === review.submission_id && score.criterion_id === criterion.id)) : [];
+    const completeScores = maximum > 0 && matchingScores.length > 0 && matchingScores.every(score => score !== undefined);
+    const total = completeScores ? matchingScores.reduce((sum, score) => sum + Number(score?.awarded_points ?? 0), 0) : null;
+    const onHold = activity.slug === "launch-portfolio" && !portfolioOpen;
+    const hasDraft = !catalog && draftActivityIds.includes(activity.id);
+    return { activity, submission, review, assignmentCriteria, maximum, matchingScores, total, onHold, hasDraft };
+  });
+  const groups = showFeedback && !catalog ? [
+    { title: "Feedback available", items: records.filter(item => item.review) },
+    { title: "Awaiting review", items: records.filter(item => item.submission && !item.review) },
+    { title: "Not yet shared", items: records.filter(item => !item.submission) },
+  ] : [{ title: "", items: records }];
   return (
-    <section aria-labelledby="assignment-list-heading">
-      <h2 id="assignment-list-heading">{showFeedback ? "Your work and feedback" : "Assignments"}</h2>
+    <section className="learning-records" aria-labelledby="assignment-list-heading">
+      <header className="learning-records-intro">
+        <p className="eyebrow">{catalog ? "Course assessments" : "My learning record"}</p>
+        <h2 id="assignment-list-heading">{showFeedback ? "Your work and feedback" : "Assignments"}</h2>
+        <p>{catalog ? "Explore the assignment directions and criteria." : showFeedback
+          ? "Review feedback on your shared work and use it to decide what comes next. Private drafts are not submissions."
+          : "Review the directions and criteria before sharing your final work."}</p>
+      </header>
       {assignments.length === 0 && <p>No published assignments are available yet.</p>}
-      {assignments.map(activity => {
-        const submission = submissions.find(item => item.activity_id === activity.id);
-        const review = feedback.find(item => item.submission_id === submission?.id && item.published_at);
-        const maximum = criteria.filter(item => item.activity_id === activity.id)
-          .reduce((total, item) => total + Number(item.maximum_points), 0);
-        const assignmentCriteria = criteria.filter(item => item.activity_id === activity.id);
-        const matchingScores = review ? assignmentCriteria.map(criterion =>
-          scores.find(score => score.submission_id === review.submission_id && score.criterion_id === criterion.id)) : [];
-        const total = matchingScores.length > 0 && matchingScores.every(score => score !== undefined)
-          ? matchingScores.reduce((sum, score) => sum + Number(score?.awarded_points ?? 0), 0)
-          : null;
-        const portfolioOnHold = activity.slug === "launch-portfolio" && !portfolioOpen;
-        return <article key={activity.id} className="assignment-card">
-          <h3><button type="button" className="text-button" onClick={() => onOpen(activity.id)}>{activity.title}</button></h3>
-          <p>{portfolioOnHold ? "Assessment on hold · rubric under review" : maximum > 0 ? `${maximum} points` : "Ungraded practice"}{!activity.is_published && " · Draft"}</p>
-          {submission ? <p>Submitted {new Date(submission.submitted_at).toLocaleString()}{review ? " · Feedback available" : " · Awaiting review"}</p>
-            : portfolioOnHold ? <p>You may save a draft; final submission and grading are not available until the assessment is approved.</p>
-            : <p>Ready for your response</p>}
-          {showFeedback && review && <p className="prewrap">{review.summary}</p>}
-          {review && !portfolioOnHold && total !== null && <p><strong>Score:</strong> {total} / {maximum} points</p>}
-        </article>;
-      })}
+      {groups.filter(group => group.items.length > 0).map(group => (
+        <section className="learning-record-group" key={group.title || "all"} aria-label={group.title || "Course assignments"}>
+          {group.title && <h3 className="record-group-title">{group.title} <span>({group.items.length})</span></h3>}
+          {group.items.map(({ activity, submission, review, assignmentCriteria, maximum, matchingScores, total, onHold, hasDraft }) => (
+            <article key={activity.id} className="learning-record-card" data-reviewed={Boolean(review)}>
+              <header className="learning-record-heading">
+                <div>
+                  <p className="record-state">{onHold ? "Assessment on hold" : review ? "Review published" : submission ? "Awaiting review" : catalog ? "Assignment overview" : hasDraft ? "Private draft saved" : "No final response shared"}</p>
+                  {group.title ? <h4>{activity.title}</h4> : <h3>{activity.title}</h3>}
+                  <p className="course-small">{maximum > 0 ? maximum + " possible points" : "Ungraded practice"}{!activity.is_published && " · Draft activity"}</p>
+                  {submission && <p className="course-small">Submitted {new Date(submission.submitted_at).toLocaleString()}</p>}
+                </div>
+                {review && !onHold && total !== null && <div className="record-score">
+                  <strong>{total} / {maximum}</strong>
+                  <span>{Math.round(total / maximum * 100)}% · points earned</span>
+                </div>}
+              </header>
+              {onHold && <p className="form-note">{catalog ? "Final submission and grading are not available until the assessment is approved." : "You may save a draft; final submission and grading are on hold."}</p>}
+              {review && !onHold && maximum > 0 && total === null && <p className="form-note">Criterion scores are not complete; a total is not available.</p>}
+              {showFeedback && review && !onHold && total !== null && <ul className="record-criteria" aria-label="Rubric scores">
+                {assignmentCriteria.map((criterion, index) => {
+                  const score = matchingScores[index];
+                  if (!score) return null;
+                  return <li key={criterion.id}>
+                    <div className="record-criterion-label"><span>{criterion.title}</span><strong>{score.awarded_points} / {criterion.maximum_points}</strong></div>
+                    <meter min={0} max={Number(criterion.maximum_points)} value={Number(score.awarded_points)} aria-label={criterion.title + " score"} />
+                    {score.criterion_note && <p>{score.criterion_note}</p>}
+                  </li>;
+                })}
+              </ul>}
+              {showFeedback && review && <section className="record-feedback" aria-label="Facilitator feedback">
+                <p className="eyebrow">Facilitator feedback{maximum === 0 ? " · ungraded" : ""}</p>
+                <p className="prewrap">{review.summary}</p>
+              </section>}
+              <button type="button" className="secondary-button" onClick={() => onOpen(activity.id)}>
+                {submission ? "View submitted work" : catalog ? "Review directions and criteria" : hasDraft ? "Continue activity" : "Open activity"} <span aria-hidden="true">→</span>
+                <span className="sr-only">: {activity.title}</span>
+              </button>
+            </article>
+          ))}
+        </section>
+      ))}
     </section>
   );
 }

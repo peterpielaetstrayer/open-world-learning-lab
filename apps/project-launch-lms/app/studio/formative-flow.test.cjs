@@ -1348,3 +1348,28 @@ test("exit reflection restores an intended next move as a private draft", async 
   assert.equal(screen.getByRole("radio", { name: "Pause and reconsider my direction" }).checked, true);
   assert.equal(screen.getByLabelText(/Name the smallest possible step/).value, "Review my plan privately.");
 });
+
+
+test("learning records distinguish private drafts from published grades and exclude other learners", async () => {
+  resetData();
+  db.pll_activities[0].slug = "entry-diagnostic";
+  db.pll_activities.push({ id: "comparison-1", course_id: "course-1", module_id: "module-1", slug: "direction-comparison", title: "Compare Two Directions", instructions: "Compare options.", is_published: true });
+  db.pll_lesson_progress.push(
+    { activity_id: "comparison-1", course_id: "course-1", learner_id: "learner-1", lesson_key: "direction-comparison-v1", state: {} },
+    { activity_id: "practice-1", course_id: "course-1", learner_id: "another-learner", lesson_key: "other-v1", state: {} }
+  );
+  db.pll_submissions.push({ id: "graded-submission-1", activity_id: "graded-1", course_id: "course-1", learner_id: "learner-1", response_text: "My reasoning.", submitted_at: "2026-11-18T12:00:00Z" });
+  db.pll_feedback.push({ id: "feedback-1", submission_id: "graded-submission-1", course_id: "course-1", summary: "Keep the original feedback.", published_at: "2026-11-18T12:00:00Z" });
+  db.pll_rubric_scores.push({ id: "score-1", course_id: "course-1", submission_id: "graded-submission-1", criterion_id: "criterion-1", awarded_points: 8, criterion_note: "Explain the reason." });
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Feedback" }));
+  const comparison = (await screen.findByRole("heading", { name: "Compare Two Directions" })).closest("article");
+  await within(comparison).findByText("Private draft saved");
+  const graded = screen.getByRole("heading", { name: "Direction Brief" }).closest("article");
+  assert.ok(within(graded).getByText("80% · points earned"));
+  assert.ok(within(graded).getByText("Keep the original feedback."));
+  assert.ok(within(graded).getByRole("meter", { name: "Reasoning score" }));
+  const practice = screen.getByRole("heading", { name: "Practice choosing" }).closest("article");
+  assert.ok(within(practice).getByText("No final response shared"));
+  assert.equal(calls.filter(call => call.kind === "insert" || call.kind === "update").length, 0);
+});

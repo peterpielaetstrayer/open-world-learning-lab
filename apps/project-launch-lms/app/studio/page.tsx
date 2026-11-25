@@ -35,6 +35,7 @@ export default function StudioPage() {
   const [activities, setActivities] = useState<CourseActivity[]>([]);
   const [modules, setModules] = useState<{ id: string; title: string; module_number: number; is_published: boolean }[]>([]);
   const [drafts, setDrafts] = useState<LearnerDraft[]>([]);
+  const [privateDraftMetadata, setPrivateDraftMetadata] = useState<{ scope: string; ids: string[] } | null>(null);
   const [submissions, setSubmissions] = useState<LearnerSubmission[]>([]);
   const [feedbackRows, setFeedbackRows] = useState<PublishedFeedback[]>([]);
   const [criteria, setCriteria] = useState<RubricCriterion[]>([]);
@@ -130,6 +131,21 @@ export default function StudioPage() {
   }, [refresh]);
 
   const isInstructor = membership?.member_role === "facilitator";
+  const draftCourseId = membership?.course_id;
+  const draftScope = draftCourseId && identity && !isInstructor ? `${draftCourseId}:${identity}:${section}` : "";
+  // Read only owner-scoped metadata when entering an overview; never expose private field contents.
+  useEffect(() => {
+    if (!supabase || !draftCourseId || !identity || isInstructor || (section !== "assignments" && section !== "feedback")) return;
+    let active = true;
+    void (async () => {
+      try {
+        const result = await supabase.from("pll_lesson_progress").select("activity_id").eq("course_id", draftCourseId).eq("learner_id", identity);
+        if (active) setPrivateDraftMetadata({ scope: draftScope, ids: result.error ? [] : [...new Set((result.data ?? []).map(item => item.activity_id as string))] });
+      } catch { if (active) setPrivateDraftMetadata({ scope: draftScope, ids: [] }); }
+    })();
+    return () => { active = false; };
+  }, [supabase, draftCourseId, identity, isInstructor, section, draftScope]);
+  const draftActivityIds = isInstructor ? [] : [...new Set([...(privateDraftMetadata?.scope === draftScope ? privateDraftMetadata.ids : []), ...drafts.filter(item => item.learner_id === identity).map(item => item.activity_id)])];
   const visibleModules = modules.filter(item => !studentPreview || item.is_published);
   const visibleActivities = activities.filter(activity => !studentPreview ||
     (activity.is_published && visibleModules.some(item => item.id === activity.module_id)));
@@ -378,11 +394,14 @@ export default function StudioPage() {
                 {!readableActivity && <p>Choose a lesson from the module list.</p>}
           {activeActivity && readableActivity && (
             <div className="studio-panel">
-              <h3 id="studio-lesson-title" tabIndex={-1}>{activeActivity.title}</h3>
-              <LessonContext modules={visibleModules} activities={orderedActivities} activity={activeActivity} criteria={criteria} />
+              <header className="lesson-reader-heading">
+                <h3 id="studio-lesson-title" tabIndex={-1}>{activeActivity.title}</h3>
+                <LessonContext modules={visibleModules} activities={orderedActivities} activity={activeActivity} criteria={criteria} />
+              </header>
+              {finalSubmission && !isInstructor && <div className="lesson-shared-state"><p className="eyebrow">{finalFeedback?.published_at ? "Feedback available" : "Awaiting facilitator review"}</p><p>Your final response is recorded. <a href="#submitted-learning-record">Read your submitted work and review.</a></p></div>}
               {orderedActivities.some(activity => activity.slug === "module-one-introduction") &&
                 <ActivityPacing slug={activeActivity.slug} />}
-              <LessonText key={activeActivity.id} text={activeActivity.instructions}
+              <div className="lesson-instruction-body"><LessonText key={activeActivity.id} text={activeActivity.instructions}
                 finalized={Boolean(finalSubmission) && !isInstructor} onStructuredDirty={setStructuredDirty}
                 lessonProgress={!isInstructor ? {
                   courseId: membership.course_id,
@@ -397,7 +416,7 @@ export default function StudioPage() {
                   if (response.trim() && !window.confirm("Replace the text in your course response box with this lesson work? Save any draft you want to keep first.")) return false;
                   setResponse(prepared);
                   return true;
-                } : undefined} />
+                } : undefined} /></div>
               {portfolioAssignmentRubric && <LaunchPortfolioPreparation />}
               {assignedCriteria.length > 0 && !portfolioAssignmentRubric && <>
               <h4>How your work will be evaluated</h4>
@@ -410,7 +429,7 @@ export default function StudioPage() {
               {portfolioAssignmentRubric && (portfolioAssignmentRubric.matchesAcademicDraft || (isInstructor && !studentPreview)) &&
                 <LaunchPortfolioRubricReview onHold={portfolioSubmissionOnHold} />}
               {!isInstructor && (finalSubmission ? (
-                <>
+                <section id="submitted-learning-record" className="submitted-learning-record" aria-label="Your submitted work">
                   <p className="form-success">Submitted {new Date(finalSubmission.submitted_at).toLocaleString()}.</p>
                   <h4>{assignedCriteria.length > 0 ? "Your submitted explanation" : "Your shared practice reflection"}</h4>
                   <p className="prewrap">{finalSubmission.response_text}</p>
@@ -424,9 +443,10 @@ export default function StudioPage() {
                       })}</ul>}
                     </div>
                   ) : <p>Feedback will appear here when your facilitator publishes it.</p>}
-                </>
+                </section>
               ) : (
-                <>
+                <section className="lesson-response-workspace" aria-label="Your course response">
+                  <h4>Your course response</h4>
                   {assignedCriteria.length === 0 && <p className="form-note">{activityExpectsResponse(activeActivity, criteria)
                      ? "Ungraded practice. You can save a working reflection or share it for facilitator feedback. Sharing is final; you can keep revising a saved draft until then. Only share what you feel comfortable putting in your course record."
                      : "This is instructional material or guided practice; no final shared response is required. Use the next lesson when ready. You may save optional notes or share a question, but sharing creates a final course record."}</p>}
@@ -443,7 +463,7 @@ export default function StudioPage() {
                       {assignedCriteria.length > 0 ? "Submit final response" : "Share with facilitator (final)"}
                     </button>
                   </div>
-                </>
+                </section>
               ))}
               {isInstructor && assignedCriteria.length > 0 && <p className="form-note">Use a Student account to save and submit work for this assignment.</p>}
             </div>
@@ -467,31 +487,34 @@ export default function StudioPage() {
             </div>
           )}
           {section === "assignments" && <AssignmentList activities={orderedActivities} criteria={criteria}
-            submissions={isInstructor ? [] : ownSubmissions} feedback={feedbackRows} scores={scores} portfolioOpen={portfolioOpen} onOpen={openActivity} showFeedback={false} />}
+            submissions={isInstructor ? [] : ownSubmissions} feedback={feedbackRows} scores={scores} portfolioOpen={portfolioOpen} onOpen={openActivity} showFeedback={false} catalog={isInstructor} draftActivityIds={draftActivityIds} />}
           {section === "feedback" && (isInstructor && !studentPreview ? (
         <section className="studio-work" aria-labelledby="reviews-heading">
+          <p className="eyebrow">Facilitator workspace</p>
           <h2 id="reviews-heading">Learner submissions</h2>
+          <p className="review-intro">Read the learner’s reasoning, consider the criteria when graded, and publish feedback that supports their next decision.</p>
+          {submissions.length > 0 && <div className="review-queue-summary"><strong>{submissions.filter(s => !feedbackRows.some(f => f.submission_id === s.id && f.published_at)).length} awaiting review</strong><span>{submissions.filter(s => feedbackRows.some(f => f.submission_id === s.id && f.published_at)).length} reviewed</span></div>}
           {submissions.length === 0 ? <p>No learner submissions yet. Shared learner work will appear here when it is ready for review.</p> : (
             <>
               <label htmlFor="submission-choice">Submission to review</label>
               <select id="submission-choice" value={selectedSubmission} onChange={e => chooseSubmission(e.target.value)}>
                 <option value="">Choose a submission</option>
-                {submissions.map(s => <option key={s.id} value={s.id}>
-                  {activities.find(a=>a.id===s.activity_id)?.title ?? "Activity"} · learner {s.learner_id.slice(0,8)} · {new Date(s.submitted_at).toLocaleDateString()}
+                {[...submissions].sort((a,b) => Number(feedbackRows.some(f => f.submission_id === a.id && f.published_at)) - Number(feedbackRows.some(f => f.submission_id === b.id && f.published_at))).map(s => <option key={s.id} value={s.id}>
+                  {activities.find(a=>a.id===s.activity_id)?.title ?? "Activity"} · learner {s.learner_id.slice(0,8)} · {new Date(s.submitted_at).toLocaleDateString()} · {feedbackRows.some(f => f.submission_id === s.id && f.published_at) ? "Reviewed" : "Awaiting review"}
                 </option>)}
               </select>
             </>
           )}
           {reviewSubmission && (
-            <div className="studio-panel">
-              <h3>{reviewActivity?.title ?? "Assignment review"}</h3>
+            <div className="studio-panel instructor-review-panel">
+              <header className="review-panel-heading"><p className="eyebrow">{existingReview?.published_at ? "Published review" : "Ready for review"}</p><h3>{reviewActivity?.title ?? "Assignment review"}</h3><p className="course-small">Learner {reviewSubmission.learner_id.slice(0,8)} · submitted {new Date(reviewSubmission.submitted_at).toLocaleString()}</p></header>
               {portfolioReviewOnHold && <div className="preview-banner" role="status">
                 <strong>Launch Portfolio scoring on hold.</strong> Faculty review of the assessment contract is still pending. The academic design proposes four criteria totaling 60 points; this configured rubric totals {portfolioRubricComparison?.actualTotal ?? "unknown"} points.
                 {portfolioRubricComparison?.matchesAcademicDraft && <span> Even a matching draft rubric cannot be used for grading until the academic approval gate is closed.</span>}
                 <p>No grade can be published through this draft interface while the hold is active.</p>
               </div>}
-              <p className="eyebrow">Learner explanation</p>
-              <p className="prewrap">{reviewSubmission.response_text}</p>
+              <section className="instructor-learner-record" aria-label="Submitted learner work"><p className="eyebrow">Learner explanation</p>
+              <p className="prewrap">{reviewSubmission.response_text}</p></section>
               {reviewCriteria.length > 0 ? <h4>Score each criterion</h4> : <p className="form-note">Ungraded practice. Respond to the learner&apos;s reasoning with specific, useful feedback. This activity has no points or rubric score.</p>}
               {reviewCriteria.map(c => (
                 <div className="criterion-editor" key={c.id}>
@@ -510,10 +533,10 @@ export default function StudioPage() {
                     value={noteInputs[c.id] ?? ""} onChange={e => setNoteInputs(prev=>({...prev,[c.id]:e.target.value}))} />
                 </div>
               ))}
-              <label htmlFor="review-summary">{reviewCriteria.length > 0 ? "Overall feedback" : "Formative feedback"}</label>
+              <div className="instructor-summary"><label htmlFor="review-summary">{reviewCriteria.length > 0 ? "Overall feedback" : "Formative feedback"}</label>
               <textarea id="review-summary" rows={5} maxLength={12000} value={reviewText}
                 onChange={e => setReviewText(e.target.value)}
-                placeholder="Explain the reasoning the learner demonstrated and identify a useful next step." />
+                placeholder="Explain the reasoning the learner demonstrated and identify a useful next step." /></div>
               <div className="studio-actions">
                 <button type="button" className="feedback-button" disabled={busy || !reviewText.trim() || portfolioReviewOnHold}
                   onClick={() => void publishReview()}>
@@ -525,7 +548,7 @@ export default function StudioPage() {
           )}
         </section>
           ) : <AssignmentList activities={orderedActivities} criteria={criteria} submissions={ownSubmissions}
-            feedback={feedbackRows} scores={scores} portfolioOpen={portfolioOpen} onOpen={openActivity} showFeedback={true} />)}
+            feedback={feedbackRows} scores={scores} portfolioOpen={portfolioOpen} onOpen={openActivity} showFeedback={true} catalog={isInstructor} draftActivityIds={draftActivityIds} />)}
           {section === "resources" && <CourseResources activities={orderedActivities} onOpen={openActivity} />}
           {section === "discussions" && supabase && <Discussions supabase={supabase}
             courseId={membership.course_id} identity={identity} preview={studentPreview} />}

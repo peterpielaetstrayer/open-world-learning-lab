@@ -108,10 +108,12 @@ export function ReviewStudio() {
                 <button type="button" className="feedback-button" onClick={() => openActivity(orderedActivities[0].id)}>Begin Module 1</button>
               </div>}
               {selected && <div className="studio-panel">
-                <h2 id="review-lesson-title" tabIndex={-1}>{selected.title}</h2>
-                <LessonContext modules={modules} activities={orderedActivities} activity={selected} criteria={criteria} />
+                <header className="lesson-reader-heading">
+                  <h2 id="review-lesson-title" tabIndex={-1}>{selected.title}</h2>
+                  <LessonContext modules={modules} activities={orderedActivities} activity={selected} criteria={criteria} />
+                </header>
                 <ActivityPacing slug={selected.slug} />
-                <LessonText key={selected.id} text={selected.instructions} review={true} headingLevel={3} />
+                <div className="lesson-instruction-body"><LessonText key={selected.id} text={selected.instructions} review={true} headingLevel={3} /></div>
                 {portfolio && <LaunchPortfolioPreparation review />}
                 {selectedCriteria.length > 0 && <section aria-label="Assignment rubric">
                   <h3>How your work will be evaluated</h3>
@@ -136,7 +138,7 @@ export function ReviewStudio() {
           </div>}
           {section === "assignments" && <section aria-label="Assignment and rubric review">
             <AssignmentList activities={orderedActivities} criteria={criteria} submissions={[]}
-              feedback={[]} scores={[]} portfolioOpen={false} onOpen={openActivity} showFeedback={false} />
+              feedback={[]} scores={[]} portfolioOpen={false} onOpen={openActivity} showFeedback={false}  catalog={true} />
             <h2>Launch Portfolio · 60-point rubric</h2>
             <p>Four criteria, each worth 15 points, with published performance descriptors. The assessment remains under its existing scoring hold.</p>
             <LaunchPortfolioRubricReview onHold={true} />

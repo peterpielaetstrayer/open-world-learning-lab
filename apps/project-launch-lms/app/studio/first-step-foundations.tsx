@@ -75,7 +75,7 @@ export function FirstStepMiniLesson() {
       {concepts.map(concept => <li key={concept.title}>
         <h4>{concept.title}</h4>
         <p>{concept.explanation}</p>
-        <p className="foundation-example"><strong>Example:</strong> {concept.example}</p>
+        <div className="foundation-example"><span className="eyebrow">In the garden example</span><p>{concept.example}</p></div>
       </li>)}
     </ol>
     <div className="direction-insight"><strong>First-action checklist:</strong> Can I name my purpose, three ordered milestones, available resources, one meaningful constraint, permission or safety needs, a small informative action and the evidence I might actually collect? What is the safe alternative?</div>
@@ -113,7 +113,14 @@ export function MayaGardenModel() {
       <button type="button" className="secondary-button" aria-expanded={revealed}
         onClick={() => setRevealed(value => !value)}>{revealed ? "Hide annotated model" : "Show annotated model"}</button>
     </div>
-    {revealed && <div className="launch-model" role="status" aria-label="Annotated garden plan">
+    {revealed && <div className="launch-model garden-model" role="status" aria-label="Annotated garden plan">
+      <p className="eyebrow">Worked example · proposed plan</p>
+      <h4>One garden bed, three milestones</h4>
+      <ol className="model-milestones" aria-label="Proposed milestones">
+        <li><strong>Check requirements</strong><span>Learn what the school permits.</span></li>
+        <li><strong>Sketch one bed</strong><span>Use available paper and information.</span></li>
+        <li><strong>Review constraints</strong><span>Decide whether a permitted test is possible.</span></li>
+      </ol>
       <dl>
         <dt>Purpose</dt><dd>Explore one realistic improvement to a shared garden, not redesign everything at once.</dd>
         <dt>Three ordered milestones</dt><dd>1. Check school requirements. 2. Sketch one possible garden bed with available paper. 3. Review constraints before choosing any permitted small test.</dd>
@@ -122,6 +129,11 @@ export function MayaGardenModel() {
         <dt>Prediction and potential evidence</dt><dd>“This bed will work” is a prediction. Measurements or specific staff feedback could be evidence if collected; planning them is not the same as collecting them.</dd>
         <dt>Limits and next decision</dt><dd>A sketch or permission check cannot prove that plants will grow. Actual feedback could justify a revision or a reasoned decision to retain the sketch.</dd>
       </dl>
+      <div className="evidence-distinction">
+        <div><p className="eyebrow">Prediction</p><p>The proposed bed could work. This remains untested.</p></div>
+        <div><p className="eyebrow">Potential evidence</p><p>Measurements or specific feedback, if actually collected.</p></div>
+        <div><p className="eyebrow">Limit</p><p>Neither establishes how plants will grow over a season.</p></div>
+      </div>
       <p><strong>Compare your notes:</strong> Did you distinguish available resources from missing permission, and intended evidence from observations that have actually happened? Revise your notes if useful.</p>
       <p className="form-note">This is a hypothetical example—not a claim that Maya obtained permission, planted anything or received feedback.</p>
     </div>}
@@ -143,7 +155,7 @@ export function FirstStepChecks() {
     <div className="foundation-checks">{questions.map((question, index) => <section className="foundation-check" key={question.title} aria-labelledby={id + "-question-" + index}>
       <h4 id={id + "-question-" + index}>{index + 1}. {question.title}</h4>
       <p>{question.prompt}</p>
-      <fieldset><legend>Choose the strongest response</legend>{question.choices.map((choice, position) => <label className="foundation-choice" key={choice.label}>
+      <fieldset><legend>Choose the strongest response</legend>{question.choices.map((choice, position) => <label className={answers[index] === position ? "foundation-choice foundation-choice-selected" : "foundation-choice"} key={choice.label}>
         <input type="radio" name={id + "-q-" + index} checked={answers[index] === position} onChange={() => changeAnswer(index, position)} />
         <span>{choice.label}</span>
       </label>)}</fieldset>

@@ -60,10 +60,10 @@ export function LessonText({ text, lessonProgress, onPrepareResponse, headingLev
     if (block === "[[first-step-checks]]") return <FirstStepChecks key={key} />;
     if (block === "[[level-two-exit-check]]") return finalized ? <p key={key} className="form-note">Your exit reflection has been shared. See your final response and feedback below.</p> : <LevelTwoExitCheck key={key} onPrepareResponse={onPrepareResponse} progress={lessonProgress} onStructuredDirty={onStructuredDirty} />;
     if (lines.every(line => /^\d+\. /.test(line))) {
-      return <ol key={key}>{lines.map((line, position) => <li key={position}>{inlineEmphasis(line.replace(/^\d+\. /, ""))}</li>)}</ol>;
+      return <ol className="authored-lesson-list" key={key}>{lines.map((line, position) => <li key={position}>{inlineEmphasis(line.replace(/^\d+\. /, ""))}</li>)}</ol>;
     }
     if (lines.every(line => /^- /.test(line))) {
-      return <ul key={key}>{lines.map((line, position) => <li key={position}>{inlineEmphasis(line.slice(2))}</li>)}</ul>;
+      return <ul className="authored-lesson-list" key={key}>{lines.map((line, position) => <li key={position}>{inlineEmphasis(line.slice(2))}</li>)}</ul>;
     }
     const resource = getResourceUrl(block);
     if (resource) {
@@ -73,11 +73,11 @@ export function LessonText({ text, lessonProgress, onPrepareResponse, headingLev
     }
     const heading = lines[0].match(/^#{1,4} (.+)$/);
     if (heading) {
-      return <div key={key}>
+      return <div key={key} className="authored-lesson-heading">
         <Heading>{inlineEmphasis(heading[1])}</Heading>
         {lines.length > 1 && <p className="prewrap">{inlineEmphasis(lines.slice(1).join("\n"))}</p>}
       </div>;
     }
-    return <p key={key} className="prewrap">{inlineEmphasis(block)}</p>;
+    return <p key={key} className="prewrap authored-lesson-paragraph">{inlineEmphasis(block)}</p>;
   });
 }

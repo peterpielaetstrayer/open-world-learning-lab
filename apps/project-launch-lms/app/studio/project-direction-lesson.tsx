@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { browserSupabase } from "@/lib/supabase-browser";
+import { PrivateDraftReceipt } from "./private-draft-receipt";
 
 const stages = [
   { name: "Start with curiosity", short: "Notice" },
@@ -420,6 +421,13 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
             <div className="direction-lens-grid">
               {lenses.map((lens, index) => (
                 <article className="direction-lens" key={lens.name}>
+                  <div className="lens-visual" data-lens={index} aria-hidden="true">
+                    <svg viewBox="0 0 112 56" focusable="false">
+                      {index === 0 ? <><circle cx="56" cy="28" r="19" /><path d="M56 14v28M42 28h28" /><circle cx="56" cy="28" r="5" className="lens-accent" /></>
+                        : index === 1 ? <><path d="M20 41h22V31h22V21h28" /><circle cx="20" cy="41" r="4" /><circle cx="92" cy="21" r="5" className="lens-accent" /></>
+                        : <><rect x="26" y="8" width="60" height="40" rx="2" strokeDasharray="3 3" /><rect x="44" y="18" width="24" height="20" rx="2" className="lens-accent" /></>}
+                    </svg>
+                  </div>
                   <p className="direction-lens-index">Lens {index + 1}</p>
                   <h4>{lens.name}</h4>
                   <p><strong>{lens.question}</strong></p>
@@ -429,6 +437,7 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
                 </article>
               ))}
             </div>
+            <div className="concept-synthesis"><span className="eyebrow">Use them together</span><p><strong>Meaning + realistic conditions + a focused first version.</strong> Look for a direction you can explain and explore, then revisit your choice as you learn.</p></div>
             <p className="direction-footnote">These lenses help you ask better questions; they are not a formula for guaranteeing success. You may revisit them as your project changes.</p>
           </div>
         )}
@@ -464,7 +473,12 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
         {stage === 3 && (
           <div aria-labelledby={`${id}-stage-heading`}>
             <h3 id={`${id}-stage-heading`} tabIndex={-1} ref={heading}>What should Tessa try first?</h3>
-            <p className="direction-lead">Tessa enjoys drawing and wants to help other students who say they “cannot draw.” She has paper, pencils, and a few free afternoons. She has not arranged recording equipment, schoolwide access, or special permissions.</p>
+            <p className="direction-lead">Tessa enjoys drawing and wants to help other students who say they “cannot draw.” Consider her current circumstances before choosing.</p>
+            <dl className="scenario-facts" aria-label="Tessa's current situation">
+              <div><dt>Purpose</dt><dd>Help students feel able to begin drawing.</dd></div>
+              <div><dt>Available</dt><dd>Paper, pencils and a few afternoons.</dd></div>
+              <div><dt>Not arranged</dt><dd>Equipment, schoolwide access and permissions.</dd></div>
+            </dl>
             <p>Each direction has an appealing part. Which is the strongest <em>first move</em> given what Tessa knows right now?</p>
             <fieldset className="direction-choice-fieldset">
               <legend>Choose one direction</legend>
@@ -671,6 +685,12 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
           </details>
         )}
 
+        {progress && <div className="private-draft-actions">
+          <button type="button" className="secondary-button" disabled={progressState !== "ready" || !needsSave} onClick={() => void saveLessonProgress()}>
+            {progressState === "saving" ? "Saving…" : "Save my lesson work here"}
+          </button>
+          <PrivateDraftReceipt draft={{ status: progressState, dirty: needsSave, savedOnce: Boolean(progressId), error: progressError }} />
+        </div>}
         <div className="direction-controls">
           <button type="button" className="direction-back" onClick={() => navigate(stage - 1)} disabled={stage === 0}>Previous</button>
           {stage < stages.length - 1 ? (

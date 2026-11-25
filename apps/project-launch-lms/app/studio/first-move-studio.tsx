@@ -114,11 +114,18 @@ export function FirstMoveStudio({ review = false, onPrepareResponse, progress, o
       {draft.error && <p className="form-error" role="alert">{draft.error}</p>}
       <fieldset className="comparison-work-fields" disabled={!canEdit} aria-label="Scenario and first-action checklist">
       <div className="lab-body">
+        <p className="eyebrow">Ari’s scenario · ungraded practice</p>
+        <ol className="scenario-sequence" aria-label="Scenario sequence">
+          {decisions.map((item, index) => <li key={item.title} aria-current={step === index ? "step" : undefined}>
+            <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><strong>{item.title}</strong>
+          </li>)}
+        </ol>
         <p className="form-note">Decision {step + 1} of {decisions.length}</p>
         <h4 id={`${id}-heading`} tabIndex={-1} ref={heading}>{decision.title}</h4>
         <p>{decision.context}</p>
         {step === 1 && <figure className="playback-example">
           <figcaption id={`${id}-playback`}>Illustrative playback from Ari’s first test</figcaption>
+          <div className="playback-notice"><p className="eyebrow">Listen or read</p><p>Focus on the timing of the entry relative to the lower tone. This is an illustrative scenario, not your own project evidence.</p></div>
           {review ? <p className="form-note">In this read-only review, use the equivalent description below. Enrolled learners can also listen to the playback.</p> : <audio controls preload="none" aria-labelledby={`${id}-playback`}
             src="/media/first-move-count-in.wav" />}
           <p>Audio description: Four high clicks count in. A lower tone marks beat one.
@@ -148,6 +155,7 @@ export function FirstMoveStudio({ review = false, onPrepareResponse, progress, o
         {revealed && choice !== null && (
           <>
             <div className="feedback" role="status">
+              <p className="eyebrow">Decision feedback</p>
               <p>{decision.options[choice].feedback}</p>
               {step === decisions.length - 1 && <p>Now complete the scenario checklist below before planning your own first move.</p>}
             </div>
@@ -157,7 +165,8 @@ export function FirstMoveStudio({ review = false, onPrepareResponse, progress, o
           </>
         )}
       </div>
-      <section className="lab-body" aria-labelledby={`${id}-checklist`}>
+      <section className="lab-body scenario-checklist" aria-labelledby={`${id}-checklist`}>
+        <p className="eyebrow">Transfer the reasoning</p>
         <h4 id={`${id}-checklist`}>Apply the first-action checklist to Ari’s scenario</h4>
         <p>Use the planning ideas from Maya’s garden model in a different setting. Explain each choice in your own words. This is practice, not a grade; you will apply the checklist again to your own project.</p>
         <p className="form-note">{progress ? "Save your scenario at any point to restore your decisions, feedback and notes when you return. Saving does not share a response." : "Entries are not automatically saved. Copy your notes if you want to retain them."}</p>
