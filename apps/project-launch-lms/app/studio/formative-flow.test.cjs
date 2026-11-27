@@ -337,7 +337,7 @@ test("protected design preview distinguishes fictional states and navigates to f
   assert.ok(screen.getByRole("heading", { name: "Your work and feedback" }));
   assert.ok(screen.getAllByText("Ungraded practice").length >= 1);
   assert.ok(screen.getByText(/What one observation would show whether/));
-  fireEvent.click(screen.getByRole("button", { name: "Practice choosing a direction" }));
+  fireEvent.click(screen.getByRole("button", { name: /View submitted work.*Practice choosing a direction/ }));
   assert.ok(screen.getByText(/Your example reflection/));
   assert.equal(screen.queryByText(/Saving and sharing are disabled/), null);
 });
@@ -869,9 +869,10 @@ test("held Launch Portfolio hides obsolete 30-point rubric across assignments an
   assert.ok(card);
   assert.match(card.textContent, /Assessment on hold/);
   assert.match(card.textContent, /final submission and grading are not available/);
-  assert.doesNotMatch(card.textContent, /30 points/);
+  assert.doesNotMatch(card.textContent, /30\s+(?:possible\s+)?points|Ungraded practice/);
+  assert.match(card.textContent, /rubric under review/);
   const brief = screen.getByRole("heading", { name: "Direction Brief" }).closest("article");
-  assert.match(brief.textContent, /10 points/, "Other graded rubrics remain visible");
+  assert.match(brief.textContent, /10 possible points/, "Other graded rubrics remain visible");
 
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Launch Portfolio/ }));
@@ -943,8 +944,12 @@ test("feedback shows a complete published score and omits instructional activiti
   });
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Feedback" }));
-  assert.ok(screen.getByText(/8 \/ 10 points/));
-  assert.equal(screen.queryByRole("button", { name: "Module 1 Introduction" }), null);
+  const graded = screen.getByRole("heading", { name: "Direction Brief" }).closest("article");
+  assert.ok(within(graded).getByText(/8 \/ 10 points/));
+  assert.ok(within(graded).getByText("80% · points earned"));
+  assert.ok(within(graded).getByRole("meter", { name: "Reasoning score" }));
+  assert.equal(screen.queryByRole("heading", { name: "Module 1 Introduction" }), null);
+  assert.equal(screen.queryByRole("button", { name: /Module 1 Introduction/ }), null);
 });
 
 

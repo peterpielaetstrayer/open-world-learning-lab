@@ -5,6 +5,7 @@ import { CourseMedia } from "./course-media";
 import { LessonText, getResourceUrl } from "./lesson-text";
 import type { CourseActivity, CriterionScore, LearnerSubmission, PublishedFeedback, RubricCriterion } from "@/lib/course-types";
 import { activityExpectsResponse } from "./activity-order";
+import { compareLaunchPortfolioRubric } from "./launch-portfolio-rubric";
 
 export type CourseSection = "home" | "modules" | "assignments" | "feedback" | "resources" | "discussions" | "quiz" | "evaluation" | "manage";
 export type CourseModule = { id: string; title: string; module_number: number; is_published: boolean };
@@ -117,8 +118,9 @@ export function CourseHome({ description, modules, activities, submissions, feed
         ].map(item => {
           const activity = activities.find(candidate => candidate.slug === item.slug);
           if (!activity) return null;
-          const points = criteria.filter(criterion => criterion.activity_id === activity.id)
-            .reduce((sum, criterion) => sum + Number(criterion.maximum_points), 0);
+          const rubric = criteria.filter(criterion => criterion.activity_id === activity.id).sort((a, b) => a.position - b.position);
+          const points = activity.slug === "launch-portfolio" && !compareLaunchPortfolioRubric(rubric).matchesAcademicDraft
+            ? 0 : rubric.reduce((sum, criterion) => sum + Number(criterion.maximum_points), 0);
           return <article key={item.slug} className="assignment-card">
             <h4>{activity.title}{points > 0 ? ` · ${points} points` : ""}</h4>
             <p>{item.detail}</p>
@@ -217,9 +219,11 @@ export function AssignmentList({ activities, criteria, submissions, feedback, sc
       scores.find(score => score.submission_id === review.submission_id && score.criterion_id === criterion.id)) : [];
     const completeScores = maximum > 0 && matchingScores.length > 0 && matchingScores.every(score => score !== undefined);
     const total = completeScores ? matchingScores.reduce((sum, score) => sum + Number(score?.awarded_points ?? 0), 0) : null;
-    const onHold = activity.slug === "launch-portfolio" && !portfolioOpen;
+    const portfolio = activity.slug === "launch-portfolio";
+    const rubricUnreconciled = portfolio && !compareLaunchPortfolioRubric(assignmentCriteria).matchesAcademicDraft;
+    const onHold = portfolio && (!portfolioOpen || rubricUnreconciled);
     const hasDraft = !catalog && draftActivityIds.includes(activity.id);
-    return { activity, submission, review, assignmentCriteria, maximum, matchingScores, total, onHold, hasDraft };
+    return { activity, submission, review, assignmentCriteria, maximum, matchingScores, total, onHold, rubricUnreconciled, hasDraft };
   });
   const groups = showFeedback && !catalog ? [
     { title: "Feedback available", items: records.filter(item => item.review) },
@@ -239,21 +243,21 @@ export function AssignmentList({ activities, criteria, submissions, feedback, sc
       {groups.filter(group => group.items.length > 0).map(group => (
         <section className="learning-record-group" key={group.title || "all"} aria-label={group.title || "Course assignments"}>
           {group.title && <h3 className="record-group-title">{group.title} <span>({group.items.length})</span></h3>}
-          {group.items.map(({ activity, submission, review, assignmentCriteria, maximum, matchingScores, total, onHold, hasDraft }) => (
+          {group.items.map(({ activity, submission, review, assignmentCriteria, maximum, matchingScores, total, onHold, rubricUnreconciled, hasDraft }) => (
             <article key={activity.id} className="learning-record-card" data-reviewed={Boolean(review)}>
               <header className="learning-record-heading">
                 <div>
                   <p className="record-state">{onHold ? "Assessment on hold" : review ? "Review published" : submission ? "Awaiting review" : catalog ? "Assignment overview" : hasDraft ? "Private draft saved" : "No final response shared"}</p>
                   {group.title ? <h4>{activity.title}</h4> : <h3>{activity.title}</h3>}
-                  <p className="course-small">{maximum > 0 ? maximum + " possible points" : "Ungraded practice"}{!activity.is_published && " · Draft activity"}</p>
+                  <p className="course-small">{rubricUnreconciled ? "Graded assessment · rubric under review" : maximum > 0 ? maximum + " possible points" : "Ungraded practice"}{!activity.is_published && " · Draft activity"}</p>
                   {submission && <p className="course-small">Submitted {new Date(submission.submitted_at).toLocaleString()}</p>}
                 </div>
                 {review && !onHold && total !== null && <div className="record-score">
-                  <strong>{total} / {maximum}</strong>
+                  <strong>{total} / {maximum} points</strong>
                   <span>{Math.round(total / maximum * 100)}% · points earned</span>
                 </div>}
               </header>
-              {onHold && <p className="form-note">{catalog ? "Final submission and grading are not available until the assessment is approved." : "You may save a draft; final submission and grading are on hold."}</p>}
+              {onHold && <p className="form-note">{catalog ? "Final submission and grading are not available until the assessment is approved." : "You may save a draft; final submission and grading are not available until the assessment is approved."}</p>}
               {review && !onHold && maximum > 0 && total === null && <p className="form-note">Criterion scores are not complete; a total is not available.</p>}
               {showFeedback && review && !onHold && total !== null && <ul className="record-criteria" aria-label="Rubric scores">
                 {assignmentCriteria.map((criterion, index) => {
