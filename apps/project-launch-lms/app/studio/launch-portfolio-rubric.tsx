@@ -73,7 +73,9 @@ export function compareLaunchPortfolioRubric(rows: ReadonlyArray<{ title: string
 export function LaunchPortfolioPreparation({ review = false }: { review?: boolean }) {
   return <section className="launch-model" aria-labelledby="portfolio-preparation-heading">
     <h3 id="portfolio-preparation-heading">Assemble your Launch Portfolio</h3>
-    <p>Bring together the work you have already developed. Use the structure below to organize one portfolio; do not invent new observations or feedback to fill a section.</p>
+    <p>Start the template as you work through Module 2. Bring together the work you have already developed; do not invent observations or feedback to fill a section.</p>
+    <p><a className="back-link" href={review ? "/review-materials/launch-portfolio-template.txt" : "/resources/launch-portfolio-template.txt"} download>Download the Launch Portfolio template (editable plain text)</a></p>
+    <p>Fill it in using any text editor, then paste your organized response into the LMS. You may instead use an equivalent accessible format and agree on a private submission route with your facilitator before submitting. No special software or additional formatting is required.</p>
     <details>
       <summary>Open the portfolio outline and evidence checklist</summary>
       <ol>

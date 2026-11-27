@@ -417,7 +417,7 @@ export default function StudioPage() {
                   setResponse(prepared);
                   return true;
                 } : undefined} /></div>
-              {portfolioAssignmentRubric && <LaunchPortfolioPreparation />}
+              {(portfolioAssignmentRubric || activeActivity.slug === "module-two-introduction") && <LaunchPortfolioPreparation />}
               {assignedCriteria.length > 0 && !portfolioAssignmentRubric && <>
               <h4>How your work will be evaluated</h4>
               <ul>{assignedCriteria.map(c => <li key={c.id}><strong>{c.title} ({c.maximum_points} points)</strong> — {c.description}</li>)}</ul></>}

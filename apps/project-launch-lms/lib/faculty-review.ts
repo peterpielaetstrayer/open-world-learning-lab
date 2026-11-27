@@ -9,6 +9,7 @@ const reviewAssets = new Set([
   "/review-materials/firstmove.mp4",
   "/review-materials/firstmove.vtt",
   "/review-materials/project-launch-worksheets.txt",
+  "/review-materials/launch-portfolio-template.txt",
 ]);
 
 export function facultyReviewEnabled() {

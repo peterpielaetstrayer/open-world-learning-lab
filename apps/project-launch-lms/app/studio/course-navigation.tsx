@@ -26,7 +26,7 @@ export function CourseHome({ description, modules, activities, submissions, feed
       <div className="course-welcome">
         <p className="eyebrow">Project Launch Lab · Your learning studio</p>
         <h2 id="course-home-heading">Start with curiosity. Leave with a next move.</h2>
-        <p className="course-home-lead">You will choose a project direction that matters to you, plan a realistic first step, and learn from what happens. You do not need a perfect idea or a successful outcome to do meaningful work.</p>
+        <p className="course-home-lead">Project Launch Lab is the starting phase of a longer project you choose. Bring an interest, question or idea; you do not need a finished plan. Here you will choose a direction, plan a realistic first action, and learn from what happens or document a genuine barrier.</p>
         <div className="studio-actions">
           {beginning && <button type="button" className="feedback-button" onClick={() => submittedCount ? onModules() : onOpen(beginning.id)}>
             {instructor ? "Open first activity" : submittedCount ? "Open module pathway" : "Begin exploring"}
@@ -50,7 +50,8 @@ export function CourseHome({ description, modules, activities, submissions, feed
       <section aria-labelledby="journey-heading" className="course-journey">
         <div className="course-section-heading">
           <p className="eyebrow">The learning journey</p>
-          <h3 id="journey-heading">Two modules. One project you choose.</h3>
+          <h3 id="journey-heading">From curiosity to a project you can continue</h3>
+          <p><strong>Before the Lab:</strong> Start with an interest or question. You do not need to have chosen a project yet.</p>
         </div>
         <ol className="course-journey-grid">
           {modules.map(item => {
@@ -76,6 +77,7 @@ export function CourseHome({ description, modules, activities, submissions, feed
           })}
         </ol>
         {modules.length === 0 && <p>The instructor has not published any modules yet.</p>}
+        <p><strong>Beyond the Lab:</strong> Use your Direction Brief and Launch Portfolio to continue investigating, creating, testing or revising your project. You leave with a justified direction and next move, not a requirement to complete the entire project during this course.</p>
       </section>
 
       <section className="course-orientation-detail" aria-labelledby="course-orientation-heading">
@@ -329,6 +331,7 @@ export function CourseResources({ activities, onOpen, review = false }: { activi
       <h3>Worksheets and external practice</h3>
       {activities.some(activity => activity.slug === "module-one-introduction") && <ul>
         <li><a className="back-link" href={review ? "/review-materials/project-launch-worksheets.txt" : "/resources/project-launch-worksheets.txt"} download>Download the project worksheets and first-action checklist (plain text)</a></li>
+        {activities.some(activity => activity.slug === "launch-portfolio") && <li><a className="back-link" href={review ? "/review-materials/launch-portfolio-template.txt" : "/resources/launch-portfolio-template.txt"} download>Download the Launch Portfolio template (editable plain text)</a></li>}
       </ul>}
       {resources.map(({ activity, url }) => <article className="assignment-card" key={activity.id + url}>
         <h3>{activity.title}</h3>

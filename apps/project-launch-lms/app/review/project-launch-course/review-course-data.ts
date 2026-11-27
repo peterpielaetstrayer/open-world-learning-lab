@@ -251,90 +251,90 @@ export const reviewCourseData = {
       "position": 1,
       "prompt": "Ari has 20 minutes and wants to know whether they can enter on beat one. Which first action fits that question?",
       "options": [
-        "Record the entire tutorial series",
-        "Record and play back just the count-in and first beat",
-        "Ask whether the track sounds professional"
+        "Record a short section from the middle of the track and listen for steady timing.",
+        "Record and play back just the count-in and first beat.",
+        "Read through the timing guide and mark where the first beat should fall."
       ]
     },
     {
       "position": 2,
       "prompt": "What does personal relevance help you decide?",
       "options": [
-        "Whether the direction matters enough to pursue",
-        "Whether you already have all the resources",
-        "Whether the project fits on one page"
+        "Whether the direction connects to an interest or question that matters to you.",
+        "Whether you can start with the time and materials you have.",
+        "Whether the first version has a clear audience and boundary."
       ]
     },
     {
       "position": 3,
       "prompt": "Which is the clearest example of narrowing scope?",
       "options": [
-        "Try every kind of rhythm tutorial",
-        "Create one short track for a beginner learning to enter on beat one",
-        "Buy equipment before defining the project"
+        "Make a collection of short rhythm tracks covering several skills for beginners.",
+        "Create one short track for a beginner learning to enter on beat one.",
+        "Keep the original tutorial plan but reduce the recording time."
       ]
     },
     {
       "position": 4,
       "prompt": "Which question most directly checks feasibility?",
       "options": [
-        "Will it impress other people?",
+        "What question about the project matters most to me?",
         "What resources, time, and support do I actually have?",
-        "Can I make the goal bigger?"
+        "What audience and deliverable will define the first version?"
       ]
     },
     {
       "position": 5,
       "prompt": "A peer says your test is too broad. What is the most useful response?",
       "options": [
-        "Ask what part of the test could answer your immediate question",
-        "Remove the feedback from your plan",
-        "Complete the whole project before testing"
+        "Ask which smaller part of the test could answer your immediate question.",
+        "Keep the test as planned and ask for general feedback afterward.",
+        "Shorten the test duration while keeping every original objective."
       ]
     },
     {
       "position": 6,
       "prompt": "Ari misses beat one in two playbacks. What can they conclude?",
       "options": [
-        "The guide will fail for all beginners",
-        "The cue needs revision in the current test setup",
-        "The whole project should be abandoned"
+        "The cue is difficult for beginners in general.",
+        "The result suggests revisiting the cue in this test setup.",
+        "The result shows that a slower tempo will solve the problem."
       ]
     },
     {
       "position": 7,
       "prompt": "Noise makes your recording unusable. What should your evidence record include?",
       "options": [
-        "A successful result you expected to see",
-        "Only the date of the test",
-        "What you tried, what blocked the observation, and what you will do next"
+        "The original plan and the result you predicted before recording.",
+        "The recording date and a description of the equipment used.",
+        "What you tried, what blocked the observation, and what you will do next."
       ]
     },
     {
       "position": 8,
       "prompt": "Which evidence would best show whether a revised cue helped Ari?",
       "options": [
-        "The size of the audio file",
-        "A repeat of the same playback check after changing the cue",
-        "A list of favorite songs"
+        "A comparison of the two cues based on how polished they sound.",
+        "A repeat of the same playback check after changing the cue.",
+        "A recording using the revised cue and a different tempo."
       ]
     },
     {
       "position": 9,
       "prompt": "What belongs in a Project Direction Brief?",
       "options": [
-        "A choice between ideas and the tradeoff behind it",
-        "A completed final project",
-        "A score with no explanation"
+        "A choice between ideas and the tradeoff behind it.",
+        "A detailed schedule for carrying out a direction already chosen.",
+        "A report of observations from testing a first action."
       ]
     },
     {
       "position": 10,
       "prompt": "Which Launch Portfolio response makes the strongest case for a next move?",
       "options": [
-        "I will keep going because I like the idea",
-        "My peer suggested a change, so I copied it",
-        "I observed this result, considered this feedback, and chose this next step for this reason"
+        "My direction matters to me, so I will continue with the current plan.",
+        "My peer suggested a change, so I will try that change next.",
+        "My observation and feedback support this next step, for these reasons."
       ]
     }
   ]

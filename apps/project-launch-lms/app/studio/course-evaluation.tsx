@@ -12,8 +12,8 @@ const questions = [
   "First Move Studio helped me design a useful first test.",
   "Feedback helped me make or justify a change.",
   "The assignment criteria made expectations clear.",
-  "I could complete the work with the resources available to me.",
-  "I can apply this approach to a project outside this course.",
+  "The course helped me judge whether a project idea was feasible given my available time, resources, and support.",
+  "I can apply the course’s project decision-making process (choosing a direction, planning a first action, and learning from evidence and feedback) to another project.",
 ];
 
 type Response = { ratings: number[]; comments: string; submitted_at: string };
