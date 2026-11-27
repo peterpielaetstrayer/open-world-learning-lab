@@ -401,6 +401,7 @@ export default function StudioPage() {
               {finalSubmission && !isInstructor && <div className="lesson-shared-state"><p className="eyebrow">{finalFeedback?.published_at ? "Feedback available" : "Awaiting facilitator review"}</p><p>Your final response is recorded. <a href="#submitted-learning-record">Read your submitted work and review.</a></p></div>}
               {orderedActivities.some(activity => activity.slug === "module-one-introduction") &&
                 <ActivityPacing slug={activeActivity.slug} />}
+              {activeActivity.slug === "module-two-introduction" && <LaunchPortfolioPreparation />}
               <div className="lesson-instruction-body"><LessonText key={activeActivity.id} text={activeActivity.instructions}
                 finalized={Boolean(finalSubmission) && !isInstructor} onStructuredDirty={setStructuredDirty}
                 lessonProgress={!isInstructor ? {
@@ -417,7 +418,7 @@ export default function StudioPage() {
                   setResponse(prepared);
                   return true;
                 } : undefined} /></div>
-              {(portfolioAssignmentRubric || activeActivity.slug === "module-two-introduction") && <LaunchPortfolioPreparation />}
+              {portfolioAssignmentRubric && <LaunchPortfolioPreparation />}
               {assignedCriteria.length > 0 && !portfolioAssignmentRubric && <>
               <h4>How your work will be evaluated</h4>
               <ul>{assignedCriteria.map(c => <li key={c.id}><strong>{c.title} ({c.maximum_points} points)</strong> — {c.description}</li>)}</ul></>}

@@ -113,8 +113,9 @@ export function ReviewStudio() {
                   <LessonContext modules={modules} activities={orderedActivities} activity={selected} criteria={criteria} />
                 </header>
                 <ActivityPacing slug={selected.slug} />
-                <div className="lesson-instruction-body"><LessonText key={selected.id} text={selected.instructions} review={true} headingLevel={3} /></div>
-                {(portfolio || selected.slug === "module-two-introduction") && <LaunchPortfolioPreparation review />}
+                {selected.slug === "module-two-introduction" && <LaunchPortfolioPreparation review />}
+              <div className="lesson-instruction-body"><LessonText key={selected.id} text={selected.instructions} review={true} headingLevel={3} /></div>
+                {portfolio && <LaunchPortfolioPreparation review />}
                 {selectedCriteria.length > 0 && <section aria-label="Assignment rubric">
                   <h3>How your work will be evaluated</h3>
                   <ul>{selectedCriteria.map(item =>
