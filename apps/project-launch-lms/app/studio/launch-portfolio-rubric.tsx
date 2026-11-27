@@ -75,7 +75,9 @@ export function LaunchPortfolioPreparation({ review = false }: { review?: boolea
     <h3 id="portfolio-preparation-heading">Assemble your Launch Portfolio</h3>
     <p>Start the template as you work through Module 2. Bring together the work you have already developed; do not invent observations or feedback to fill a section.</p>
     <p><a className="back-link" href={review ? "/review-materials/launch-portfolio-template.txt" : "/resources/launch-portfolio-template.txt"} download>Download the Launch Portfolio template (editable plain text)</a></p>
-    <p>Fill it in using any text editor, then paste your organized response into the LMS. You may instead use an equivalent accessible format and agree on a private submission route with your facilitator before submitting. No special software or additional formatting is required.</p>
+    <p>{review
+      ? "Open the template in any text editor. After the assessment is released, enrolled learners can use organized course text or arrange an equivalent accessible format with their facilitator."
+      : "Fill it in using any text editor, then paste your organized response into the LMS. You may instead use an equivalent accessible format and agree on a private submission route with your facilitator before submitting. No special software or additional formatting is required."}</p>
     <details>
       <summary>Open the portfolio outline and evidence checklist</summary>
       <ol>
@@ -86,7 +88,7 @@ export function LaunchPortfolioPreparation({ review = false }: { review?: boolea
         <li><strong>First action:</strong> the bounded attempt, or the genuine barrier and preparation you completed.</li>
         <li><strong>Evidence:</strong> what you actually observed or documented, what it suggests, and one thing it cannot establish.</li>
       </ol>
-      <p>Include your completed first-action checklist and identify actual feedback, your reasoned revision or retention, a credible next step, and one remaining uncertainty. If feedback is pending, save a working draft and request help rather than inventing feedback.</p>
+      <p>Include your completed first-action checklist and identify actual feedback, your reasoned revision or retention, a credible next step, and one remaining uncertainty. {review ? " If feedback is pending, record the question that still needs an answer." : " If feedback is pending, save a working draft and request help rather than inventing feedback."}</p>
       <p><a className="back-link" href={review ? "/review-materials/project-launch-worksheets.txt" : "/resources/project-launch-worksheets.txt"} download>Download project worksheets and first-action checklist (plain text)</a></p>
       <p className="form-note">This outline helps you organize the existing assignment; it adds no scoring criteria. For an equivalent accessible format or private artifact submission, coordinate with the facilitator.</p>
     </details>

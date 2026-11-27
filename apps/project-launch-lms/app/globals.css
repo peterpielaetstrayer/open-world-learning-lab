@@ -433,7 +433,7 @@
 .lesson-sequence span{flex:1;height:4px;background:#d4ddd2}
 .lesson-sequence span[data-current="true"]{background:#365b49;height:6px;margin-top:-1px}
 .outline-module-heading{display:flex;gap:10px;align-items:baseline;margin:0 0 12px}
-.outline-module-heading h3{margin:0;font-size:1.14rem;line-height:1.25}
+.outline-module-heading h2{margin:0;font:500 1.14rem/1.25 Georgia,serif;letter-spacing:normal}
 .outline-module-number{font:500 1.1rem Georgia,serif;color:#526b50}
 .course-outline .module-outline li button{display:grid;grid-template-columns:1.7rem minmax(0,1fr);gap:8px;align-items:baseline;padding:11px 9px;border-left:3px solid transparent}
 .course-outline .module-outline li button[aria-current="page"]{border-left-color:#365b49;background:#e4ede3}

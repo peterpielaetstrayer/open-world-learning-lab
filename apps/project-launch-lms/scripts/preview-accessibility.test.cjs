@@ -43,6 +43,7 @@ const React = require("react");
 const { render, screen, fireEvent, cleanup, act } = require("@testing-library/react");
 const { ModuleOneWalkthrough } = require("../app/module-one-preview/walkthrough.tsx");
 const { ModuleTwoWalkthrough } = require("../app/module-two-preview/walkthrough.tsx");
+const { ReviewStudio } = require("../app/review/project-launch-course/review-studio.tsx");
 Module._load = originalLoad;
 
 const axe = require("axe-core");
@@ -103,4 +104,19 @@ test("Module 2 keeps a learner's working plan when visiting another step and ret
   assert.equal(screen.getByRole("heading", { level: 2 }).textContent, "Feedback & revision");
   fireEvent.click(tabs[5]);
   assert.equal(screen.getByLabelText(/My project direction/).value, "Test a small herb garden sketch");
+});
+
+test("faculty reviewer Home, Resources and held Portfolio expose accessible semantics", async () => {
+  const root = render(React.createElement(ReviewStudio));
+  const audit = async (name) => {
+    const { violations } = await dom.window.axe.run(root.container, checks);
+    assert.equal(violations.length, 0, name + ": " + violations.map(item => item.id).join(", "));
+  };
+  await audit("Home");
+  fireEvent.click(screen.getByRole("button", { name: "Resources" }));
+  assert.equal(document.activeElement.getAttribute("aria-label"), "Resources");
+  await audit("Resources");
+  fireEvent.click(screen.getByRole("button", { name: "Assignments" }));
+  fireEvent.click(screen.getByRole("button", { name: /Review directions and criteria.*Launch Portfolio/ }));
+  await audit("Launch Portfolio");
 });

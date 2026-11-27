@@ -385,7 +385,7 @@ export default function StudioPage() {
         <div className="course-content">
           {section === "home" && <CourseHome description={courseDescription} modules={visibleModules}
             activities={orderedActivities} submissions={ownSubmissions} criteria={criteria}
-            feedback={feedbackRows} instructor={isInstructor} onOpen={openActivity} onModules={() => openSection("modules")} />}
+            feedback={feedbackRows} instructor={isInstructor} portfolioOpen={portfolioOpen} onOpen={openActivity} onModules={() => openSection("modules")} />}
           {section === "modules" && (
             <div className="module-reader">
               <CourseOutline modules={visibleModules} activities={orderedActivities} criteria={criteria}
@@ -395,14 +395,19 @@ export default function StudioPage() {
           {activeActivity && readableActivity && (
             <div className="studio-panel">
               <header className="lesson-reader-heading">
-                <h3 id="studio-lesson-title" tabIndex={-1}>{activeActivity.title}</h3>
-                <LessonContext modules={visibleModules} activities={orderedActivities} activity={activeActivity} criteria={criteria} />
+                <h2 id="studio-lesson-title" tabIndex={-1}>{activeActivity.title}</h2>
+                <LessonContext modules={visibleModules} activities={orderedActivities} activity={activeActivity} criteria={criteria} portfolioOpen={portfolioOpen} />
               </header>
               {finalSubmission && !isInstructor && <div className="lesson-shared-state"><p className="eyebrow">{finalFeedback?.published_at ? "Feedback available" : "Awaiting facilitator review"}</p><p>Your final response is recorded. <a href="#submitted-learning-record">Read your submitted work and review.</a></p></div>}
+              {portfolioSubmissionOnHold && <p className="preview-banner" role="status">
+                <strong>Launch Portfolio submission on hold.</strong> {portfolioAssignmentRubric?.matchesAcademicDraft
+                  ? "The academic 60-point rubric is configured. Final submissions and scores are awaiting release approval."
+                  : "The obsolete rubric is hidden while the academic 60-point rubric is being configured."} {!isInstructor && "You may work on your response and save a draft, but final submission is unavailable."}
+              </p>}
               {orderedActivities.some(activity => activity.slug === "module-one-introduction") &&
-                <ActivityPacing slug={activeActivity.slug} />}
+                <ActivityPacing slug={activeActivity.slug} portfolioOnHold={portfolioSubmissionOnHold} />}
               {activeActivity.slug === "module-two-introduction" && <LaunchPortfolioPreparation />}
-              <div className="lesson-instruction-body"><LessonText key={activeActivity.id} text={activeActivity.instructions}
+              <div className="lesson-instruction-body"><LessonText key={activeActivity.id} text={activeActivity.instructions} headingLevel={3}
                 finalized={Boolean(finalSubmission) && !isInstructor} onStructuredDirty={setStructuredDirty}
                 lessonProgress={!isInstructor ? {
                   courseId: membership.course_id,
@@ -420,19 +425,14 @@ export default function StudioPage() {
                 } : undefined} /></div>
               {portfolioAssignmentRubric && <LaunchPortfolioPreparation />}
               {assignedCriteria.length > 0 && !portfolioAssignmentRubric && <>
-              <h4>How your work will be evaluated</h4>
+              <h3>How your work will be evaluated</h3>
               <ul>{assignedCriteria.map(c => <li key={c.id}><strong>{c.title} ({c.maximum_points} points)</strong> — {c.description}</li>)}</ul></>}
-              {portfolioSubmissionOnHold && <p className="preview-banner" role="status">
-                <strong>Launch Portfolio submission on hold.</strong> {portfolioAssignmentRubric?.matchesAcademicDraft
-                  ? "The academic 60-point rubric is configured. Final submissions and scores are awaiting release approval."
-                  : "The obsolete rubric is hidden while the academic 60-point rubric is being configured."} {!isInstructor && "You may work on your response and save a draft, but final submission is unavailable."}
-              </p>}
               {portfolioAssignmentRubric && (portfolioAssignmentRubric.matchesAcademicDraft || (isInstructor && !studentPreview)) &&
                 <LaunchPortfolioRubricReview onHold={portfolioSubmissionOnHold} />}
               {!isInstructor && (finalSubmission ? (
                 <section id="submitted-learning-record" className="submitted-learning-record" aria-label="Your submitted work">
                   <p className="form-success">Submitted {new Date(finalSubmission.submitted_at).toLocaleString()}.</p>
-                  <h4>{assignedCriteria.length > 0 ? "Your submitted explanation" : "Your shared practice reflection"}</h4>
+                  <h3>{assignedCriteria.length > 0 ? "Your submitted explanation" : "Your shared practice reflection"}</h3>
                   <p className="prewrap">{finalSubmission.response_text}</p>
                   {finalFeedback?.published_at ? (
                     <div className="review-output">
@@ -447,7 +447,7 @@ export default function StudioPage() {
                 </section>
               ) : (
                 <section className="lesson-response-workspace" aria-label="Your course response">
-                  <h4>Your course response</h4>
+                  <h3>Your course response</h3>
                   {assignedCriteria.length === 0 && <p className="form-note">{activityExpectsResponse(activeActivity, criteria)
                      ? "Ungraded practice. You can save a working reflection or share it for facilitator feedback. Sharing is final; you can keep revising a saved draft until then. Only share what you feel comfortable putting in your course record."
                      : "This is instructional material or guided practice; no final shared response is required. Use the next lesson when ready. You may save optional notes or share a question, but sharing creates a final course record."}</p>}

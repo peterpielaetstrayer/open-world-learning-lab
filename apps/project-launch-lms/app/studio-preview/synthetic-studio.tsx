@@ -15,17 +15,17 @@ const modules: CourseModule[] = [
 
 const activities: CourseActivity[] = [
   { id: "sample-practice", course_id: "synthetic-course", module_id: "sample-m1",
-    slug: "gauntlet-practice", title: "Practice choosing a direction", is_published: true,
+    slug: "direction-comparison", title: "Compare Two Directions", is_published: true,
     instructions: "Compare two directions you genuinely care about. Look at relevance, feasibility and scope. Choose a tentative direction, explain one tradeoff and name what could change your mind.\n\nThis practice is ungraded. In the signed-in course you can save a response or share it privately with your facilitator." },
   { id: "sample-brief", course_id: "synthetic-course", module_id: "sample-m1",
     slug: "project-direction-brief", title: "Project Direction Brief", is_published: true,
     instructions: "Explain your project choice using personal relevance, practical constraints and a focused first question. Show that you considered another direction, accepted a tradeoff and can revise your plan when evidence changes." },
   { id: "sample-studio", course_id: "synthetic-course", module_id: "sample-m2",
-    slug: "first-move-studio", title: "First Move Studio", is_published: true,
+    slug: "first-move-card", title: "Create — First Move Card", is_published: true,
     instructions: "Make a First Move Card: a safe action, what you hope to learn, the materials or permissions you need, useful evidence and an alternative if conditions prevent your first attempt. Feedback is ungraded and should help you refine your plan." },
   { id: "sample-portfolio", course_id: "synthetic-course", module_id: "sample-m2",
     slug: "launch-portfolio", title: "Launch Portfolio", is_published: true,
-    instructions: "Gather your project purpose, first-move plan, honest evidence of a safe attempt or documented barrier, feedback received and a reasoned next step.\n\nThe final academic rubric is under reconciliation. This design preview intentionally does not simulate a score for this task." },
+    instructions: "Gather your project purpose, first-move plan, honest evidence of a safe attempt or documented barrier, feedback received and a reasoned next step." },
 ];
 
 const criteria: RubricCriterion[] = [
@@ -71,14 +71,12 @@ export function SyntheticStudio() {
         <div>
           <p className="eyebrow">Private design review · fictional learner</p>
           <h1>Project Launch Lab</h1>
-          <p>Explore the proposed learner-facing navigation and feedback presentation before testing real accounts.</p>
+          <p>Explore four sample activities and a fictional feedback record.</p>
         </div>
         <Link href="/lesson-preview" className="primary-link">See the ten-screen lesson <span aria-hidden="true">↗</span></Link>
       </div>
       <div className="preview-banner" role="note">
-        <strong>This is a design preview, not a signed-in course.</strong> All activity data and feedback here are fictional.
-        Buttons only navigate this example; nothing you enter is saved, submitted or sent to Supabase.
-        The actual studio and instructor workflow still require authentication and end-to-end acceptance testing.
+        <strong>Fictional learner preview.</strong> Use the sample states to inspect course navigation and feedback. These activities are a subset of the course, and saving and sharing are unavailable here.
       </div>
       <div className="studio-preview-switch" aria-label="Preview sample learner state">
         <span className="eyebrow">Preview state</span>
@@ -99,7 +97,7 @@ export function SyntheticStudio() {
         <div className="course-content">
           {section === "home" && <CourseHome description="A learner-owned pathway from a meaningful question to a manageable first move."
             modules={modules} activities={activities} submissions={submissions} feedback={feedback}
-            instructor={false} onOpen={openActivity} onModules={() => setSection("modules")} />}
+            instructor={false} synthetic onOpen={openActivity} onModules={() => setSection("modules")} />}
           {section === "modules" && <div className="module-reader">
             <CourseOutline modules={modules} activities={activities} criteria={criteria}
               selectedId={selectedId} onOpen={openActivity} />
@@ -108,6 +106,9 @@ export function SyntheticStudio() {
               {selected && <article className="studio-panel">
                 <p className="eyebrow">Illustrative activity copy</p>
                 <h2>{selected.title}</h2>
+                {selected.slug === "launch-portfolio" && <p className="preview-banner">
+                  <strong>Final submission and scoring are on hold.</strong> Use this example to review the preparation.
+                </p>}
                 <LessonText text={selected.instructions} />
                 {selectedCriteria.length > 0 && <section aria-labelledby="sample-rubric-heading">
                   <h3 id="sample-rubric-heading">How your work will be evaluated</h3>

@@ -44,7 +44,7 @@ export function GauntletBridge() {
       <p>You can also skip this example and complete the personal comparison in the course.</p>
     </details>
     <p>
-      <strong>Back in the course:</strong> Compare two of your own directions below.
+      <strong>Back in the course:</strong> Compare two of your own ideas in the next activity, Compare Two Directions.
       You may also record one insight from the Gauntlet or text example. That
       observation is optional; your own reasoned comparison is the learning task.
     </p>

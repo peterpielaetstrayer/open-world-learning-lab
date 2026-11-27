@@ -83,6 +83,7 @@ const { render, screen, within, fireEvent, waitFor, cleanup } = require("@testin
 const StudioPage = require("./page.tsx").default;
 const { ProjectDirectionLesson } = require("./project-direction-lesson.tsx");
 const { SyntheticStudio } = require("../studio-preview/synthetic-studio.tsx");
+const { ReviewStudio } = require("../review/project-launch-course/review-studio.tsx");
 const { ModuleOneWalkthrough } = require("../module-one-preview/walkthrough.tsx");
 const { ModuleTwoWalkthrough } = require("../module-two-preview/walkthrough.tsx");
 const { FirstMoveEvidence } = require("./first-move-evidence.tsx");
@@ -328,7 +329,7 @@ test("ungraded responses and published feedback are discoverable in Feedback", a
 
 test("protected design preview distinguishes fictional states and navigates to feedback", () => {
   render(React.createElement(SyntheticStudio));
-  assert.ok(screen.getByText(/This is a design preview, not a signed-in course/));
+  assert.ok(screen.getByText(/Fictional learner preview/));
   assert.ok(screen.getByRole("button", { name: "Starting learner" }));
   assert.ok(screen.getByRole("heading", { name: /Start with curiosity/ }));
   fireEvent.click(screen.getByRole("button", { name: "Example with feedback" }));
@@ -337,7 +338,7 @@ test("protected design preview distinguishes fictional states and navigates to f
   assert.ok(screen.getByRole("heading", { name: "Your work and feedback" }));
   assert.ok(screen.getAllByText("Ungraded practice").length >= 1);
   assert.ok(screen.getByText(/What one observation would show whether/));
-  fireEvent.click(screen.getByRole("button", { name: /View submitted work.*Practice choosing a direction/ }));
+  fireEvent.click(screen.getByRole("button", { name: /View submitted work.*Compare Two Directions/ }));
   assert.ok(screen.getByText(/Your example reflection/));
   assert.equal(screen.queryByText(/Saving and sharing are disabled/), null);
 });
@@ -1111,8 +1112,8 @@ test("module orientation identifies sequence and activity type without implying 
   fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
   const context = document.querySelector(".lesson-context");
   assert.match(context.textContent, /Module 1 · Discover & Define/);
-  assert.match(context.textContent, /Activity 1 of 2 in this module · Practice and feedback/);
-  assert.match(screen.getByRole("navigation", { name: "Module lessons" }).textContent, /Practice · share response/);
+  assert.match(context.textContent, /Activity 1 of 2 in this module · Ungraded response/);
+  assert.match(screen.getByRole("navigation", { name: "Module lessons" }).textContent, /Ungraded response/);
   fireEvent.click(screen.getByRole("button", { name: /Direction Brief/ }));
   assert.match(document.querySelector(".lesson-context").textContent, /Activity 2 of 2 in this module · Graded assignment/);
   assert.equal(db.pll_submissions.length, 0);
@@ -1377,4 +1378,82 @@ test("learning records distinguish private drafts from published grades and excl
   const practice = screen.getByRole("heading", { name: "Practice choosing" }).closest("article");
   assert.ok(within(practice).getByText("No final response shared"));
   assert.equal(calls.filter(call => call.kind === "insert" || call.kind === "update").length, 0);
+});
+
+test("faculty review offers a bypass and keeps held Portfolio preparation visible", () => {
+  render(React.createElement(ReviewStudio));
+  const skip = screen.getByRole("link", { name: "Skip to course content" });
+  fireEvent.click(skip);
+  assert.equal(document.activeElement.id, "review-content");
+
+  fireEvent.click(screen.getByRole("button", { name: "Open first activity" }));
+  assert.match(document.activeElement.textContent, /Module 1 Introduction/);
+  const outline = screen.getByRole("navigation", { name: "Module lessons" });
+  assert.equal(within(outline).queryAllByRole("button").length, 19);
+  assert.ok(within(outline).getByRole("button", { name: /Practice choosing a direction.*Optional practice/ }));
+  fireEvent.click(within(outline).getByRole("button", { name: /Launch Portfolio.*Assessment on hold/ }));
+  assert.equal(document.activeElement.id, "review-lesson-title");
+  assert.equal(skip.getAttribute("href"), "#review-lesson-title");
+  const lesson = screen.getByRole("region", { name: "Lesson content" });
+  const hold = within(lesson).getByText("Final submission and scoring are on hold.");
+  const template = within(lesson).getByRole("link", { name: /Download the Launch Portfolio template/ });
+  assert.ok(hold.compareDocumentPosition(template) & window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(within(lesson).getAllByRole("heading", { name: "Launch Portfolio", exact: true }).length, 1);
+  assert.equal(within(lesson).getAllByText(/^Criterion [1-4]:/).length, 4);
+
+  fireEvent.click(screen.getByRole("button", { name: "Resources" }));
+  assert.equal(document.activeElement.id, "review-content");
+  const readings = screen.getByRole("heading", { name: "Assigned readings" });
+  const videos = screen.getByRole("heading", { name: "Course videos and transcripts" });
+  assert.ok(readings.compareDocumentPosition(videos) & window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(screen.getByRole("heading", { name: "Worksheets and templates" }));
+  assert.equal(screen.queryByText(/Resources will appear here/), null);
+});
+
+test("reviewer Next lesson opens all eighteen activities in the approved order", () => {
+  render(React.createElement(ReviewStudio));
+  fireEvent.click(screen.getByRole("button", { name: "Open first activity" }));
+  const lesson = screen.getByRole("region", { name: "Lesson content" });
+  const expected = [
+    "Module 1 Introduction — Discover & Define", "Your Starting Point", "From Curiosity to a Project Direction",
+    "Practice choosing a direction", "Compare Two Directions", "Project Direction Brief",
+    "Module 1 Conclusion — Carry Your Direction Forward",
+    "Module 2 Introduction — Plan & Launch", "Learn — What Makes a First Step Feasible?",
+    "Observe — Maya's Garden Plan", "Practice — Check Your Understanding", "First Move Studio",
+    "Create — First Move Card", "Respond — Feedback and Revision", "Act or Document a Real Barrier",
+    "Launch Portfolio", "Module 2 Conclusion — What Your First Move Taught You",
+    "Your Next Move — Confidence, Evidence & Commitment",
+  ];
+  for (const [index, title] of expected.entries()) {
+    const heading = within(lesson).getByRole("heading", { level: 2, name: title });
+    assert.equal(document.activeElement, heading, title);
+    const selected = screen.getByRole("navigation", { name: "Module lessons" }).querySelector('[aria-current="page"]');
+    assert.ok(selected.textContent.includes(title));
+    if (index + 1 < expected.length) fireEvent.click(within(lesson).getByRole("button", { name: "Next lesson" }));
+  }
+  assert.ok(within(lesson).getByRole("button", { name: "Review assignments" }));
+});
+
+test("narrow reviewer keeps the outline discoverable and collapses it after selecting a lesson", () => {
+  const original = window.matchMedia;
+  window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  try {
+    render(React.createElement(ReviewStudio));
+    fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+    let toggle = screen.getByRole("button", { name: "Hide module outline" });
+    assert.equal(toggle.getAttribute("aria-expanded"), "true");
+    fireEvent.click(screen.getByRole("button", { name: /Module 1 Introduction/ }));
+    toggle = screen.getByRole("button", { name: "Show module outline" });
+    assert.equal(toggle.getAttribute("aria-expanded"), "false");
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: /Your Starting Point/ }));
+    assert.equal(document.activeElement.textContent, "Your Starting Point");
+    assert.equal(toggle.getAttribute("aria-expanded"), "false");
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+    fireEvent.click(screen.getByRole("button", { name: "View the module map" }));
+    assert.ok(screen.getByRole("heading", { name: "Choose a lesson" }));
+    assert.equal(screen.getByRole("button", { name: "Hide module outline" }).getAttribute("aria-expanded"), "true");
+  } finally {
+    window.matchMedia = original;
+  }
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { CourseMedia } from "./course-media";
 import { LessonText, getResourceUrl } from "./lesson-text";
 import type { CourseActivity, CriterionScore, LearnerSubmission, PublishedFeedback, RubricCriterion } from "@/lib/course-types";
@@ -10,9 +10,9 @@ import { compareLaunchPortfolioRubric } from "./launch-portfolio-rubric";
 export type CourseSection = "home" | "modules" | "assignments" | "feedback" | "resources" | "discussions" | "quiz" | "evaluation" | "manage";
 export type CourseModule = { id: string; title: string; module_number: number; is_published: boolean };
 
-export function CourseHome({ description, modules, activities, submissions, feedback, instructor, criteria = [], onOpen, onModules, review = false }: {
+export function CourseHome({ description, modules, activities, submissions, feedback, instructor, criteria = [], onOpen, onModules, review = false, synthetic = false, portfolioOpen = false }: {
   description: string; modules: CourseModule[]; activities: CourseActivity[];
-  submissions: LearnerSubmission[]; feedback: PublishedFeedback[]; instructor: boolean; criteria?: RubricCriterion[]; review?: boolean;
+  submissions: LearnerSubmission[]; feedback: PublishedFeedback[]; instructor: boolean; criteria?: RubricCriterion[]; review?: boolean; synthetic?: boolean; portfolioOpen?: boolean;
   onOpen: (id: string) => void; onModules: () => void;
 }) {
   const ordered = modules.flatMap(item => activities.filter(activity => activity.module_id === item.id));
@@ -34,7 +34,7 @@ export function CourseHome({ description, modules, activities, submissions, feed
           </button>}
           {(!submittedCount || instructor) && <button type="button" className="secondary-button" onClick={onModules}>View the module map</button>}
         </div>
-        <p className="course-small"><strong>Getting started:</strong> Follow the module pathway in order. You can return to readings and examples whenever you need them. Use Resources for worksheets and Discussions for course questions.</p>
+        <p className="course-small"><strong>Getting started:</strong> Follow the module pathway in order. You can return to readings and examples whenever you need them. {synthetic ? " This sample shows four activities." : review ? " Find readings and worksheets in Resources." : " Use Resources for worksheets and Discussions for course questions."}</p>
 
 
       </div>
@@ -69,7 +69,7 @@ export function CourseHome({ description, modules, activities, submissions, feed
               <p className="course-module-counter">Module {item.module_number}</p>
               <h4>{title}</h4>
               <p>{purpose}</p>
-              <p className="course-module-status">{items.length} activities{!instructor ? ` · ${completed} responses shared` : ""}
+              <p className="course-module-status">{items.length} {synthetic ? "sample activities" : "activities"}{!instructor ? ` · ${completed} responses shared` : ""}
                 {!item.is_published && " · Draft"}</p>
               {first && <button type="button" className="text-button" onClick={() => onOpen(first.id)}>
                 Explore this module <span aria-hidden="true">→</span>
@@ -90,7 +90,7 @@ export function CourseHome({ description, modules, activities, submissions, feed
           <section aria-labelledby="course-help-heading">
             <h3 id="course-help-heading">Meet your facilitator</h3>
             <p>Peter Pielaet-Strayer designed Project Launch Lab for his University of San Diego Learning Design and Technology capstone. His work focuses on helping learners explore interests, make decisions, and start projects they care about.</p>
-            {review ? <p>This is a read-only faculty review of published instruction. Enrolled learners can use Discussions and private response areas in the authenticated course.</p> : <p>To contact your facilitator, open Discussions and choose Course questions for general help with directions, access, or the next step. Use your assignment response to ask project-specific questions and Feedback to read your facilitator’s published comments. Leave personal details out of discussion posts.</p>}
+            {review ? <p>Enrolled learners can ask general questions in Discussions and use their private course response for project-specific questions.</p> : <p>To contact your facilitator, open Discussions and choose Course questions for general help with directions, access, or the next step. Use your assignment response to ask project-specific questions and Feedback to read your facilitator’s published comments. Leave personal details out of discussion posts.</p>}
           </section>
         </>}
       </section>
@@ -121,44 +121,63 @@ export function CourseHome({ description, modules, activities, submissions, feed
           const rubric = criteria.filter(criterion => criterion.activity_id === activity.id).sort((a, b) => a.position - b.position);
           const points = activity.slug === "launch-portfolio" && !compareLaunchPortfolioRubric(rubric).matchesAcademicDraft
             ? 0 : rubric.reduce((sum, criterion) => sum + Number(criterion.maximum_points), 0);
+          const portfolioHeld = item.slug === "launch-portfolio" && isPortfolioHeld(activity, rubric, portfolioOpen);
           return <article key={item.slug} className="assignment-card">
             <h4>{activity.title}{points > 0 ? ` · ${points} points` : ""}</h4>
             <p>{item.detail}</p>
-            <button type="button" className="text-button" onClick={() => onOpen(activity.id)}>Review directions and criteria</button>
+            {portfolioHeld && <p className="form-note">Preparation is available. Final submission and scoring are on hold.</p>}
+            <button type="button" className="text-button" aria-label={"Review directions and criteria: " + activity.title} onClick={() => onOpen(activity.id)}>Review directions and criteria</button>
           </article>;
         })}
-        <p>Share the comparison and First Move Card by Day 3 of their respective modules for formative feedback. Day 1 begins when the facilitator opens the module. At the end, complete the knowledge quiz and the separate ungraded course evaluation.</p>
+        <p>{review
+          ? "In the enrolled course, the comparison and First Move Card are shared for formative feedback by Day 3 of their respective modules. The course ends with a knowledge quiz and a separate ungraded evaluation."
+          : "Share the comparison and First Move Card by Day 3 of their respective modules for formative feedback. Day 1 begins when the facilitator opens the module. At the end, complete the knowledge quiz and the separate ungraded course evaluation."}</p>
       </section>}
 
       <section aria-labelledby="how-heading" className="course-how">
         <h3 id="how-heading">How your work moves forward</h3>
         <ol>
           <li><strong>Learn and practice.</strong> Use examples and feedback to understand your options. It is fine to change your mind.</li>
-          <li><strong>Save, then share.</strong> Drafts can be revised. A final response goes to your facilitator and cannot be edited afterward.</li>
+          <li><strong>Save, then share.</strong> {review || synthetic ? "Enrolled learners revise private drafts and share a final response with the facilitator." : "Drafts can be revised. A final response goes to your facilitator and cannot be edited afterward."}</li>
           <li><strong>Act or document a barrier.</strong> A safe, informative attempt—or an honest explanation of what stopped it—both count as evidence.</li>
-          <li><strong>Review and decide.</strong> Read published feedback alongside each activity. Graded assignments show their criteria before submission.</li>
+          <li><strong>Review and decide.</strong> {synthetic ? "Use Example with feedback to see a fictional review." : review ? "Enrolled learners read facilitator feedback alongside the activity. Review the graded assignment criteria in Assignments." : "Read published feedback alongside each activity. Graded assignments show their criteria before submission."}</li>
         </ol>
       </section>
 
       <aside aria-labelledby="safety-heading" className="course-safety">
         <h3 id="safety-heading">Your project, your pace, your privacy</h3>
         <p>You do not need to buy anything, travel, contact strangers, post publicly, share sensitive information, or use AI. If a first action needs permission or is unsafe, choose a smaller alternative or explain the obstacle. Ask a trusted adult or facilitator when you need support.</p>
-        <p className="course-small">Practice activities are ungraded. A rubric is shown only where an assignment is scored. Work is shared with your facilitator when you choose to submit it.</p>
+        <p className="course-small">Practice activities are ungraded. Graded assignments include scoring criteria.{!review && !synthetic && " Work is shared with your facilitator when you choose to submit it."}</p>
       </aside>
     </section>
   );
 }
 
+function isPortfolioHeld(activity: CourseActivity, criteria: RubricCriterion[], portfolioOpen: boolean) {
+  return activity.slug === "launch-portfolio" && (!portfolioOpen || !compareLaunchPortfolioRubric(
+    criteria.filter(item => item.activity_id === activity.id),
+  ).matchesAcademicDraft);
+}
+
+function activityLabel(activity: CourseActivity, criteria: RubricCriterion[], portfolioOpen: boolean, review: boolean) {
+  if (isPortfolioHeld(activity, criteria, portfolioOpen)) return "Assessment on hold";
+  if (criteria.some(item => item.activity_id === activity.id)) return "Graded assignment";
+  if (activity.slug === "gauntlet-practice" || activity.slug === "gauntlet-bridge") return "Optional practice";
+  if (activity.slug === "first-move-studio") return "Guided practice";
+  if (activityExpectsResponse(activity, criteria)) return review ? "Ungraded practice" : "Ungraded response";
+  return "Lesson";
+}
+
 /** Orientation only: sequence position is not completion or mastery. */
-export function LessonContext({ modules, activities, activity, criteria }: {
+export function LessonContext({ modules, activities, activity, criteria, portfolioOpen = false, review = false }: {
   modules: CourseModule[]; activities: CourseActivity[]; activity: CourseActivity; criteria: RubricCriterion[];
+  portfolioOpen?: boolean; review?: boolean;
 }) {
   const currentModule = modules.find(item => item.id === activity.module_id);
   const lessons = activities.filter(item => item.module_id === activity.module_id);
   const position = lessons.findIndex(item => item.id === activity.id);
   if (!currentModule || position < 0) return null;
-  const kind = criteria.some(item => item.activity_id === activity.id) ? "Graded assignment"
-    : activityExpectsResponse(activity, criteria) ? "Practice and feedback" : "Instruction";
+  const kind = activityLabel(activity, criteria, portfolioOpen, review);
   return <div className="lesson-context">
     <p className="eyebrow">Module {currentModule.module_number} · {currentModule.title}</p>
     <p className="course-small">Activity {position + 1} of {lessons.length} in this module · {kind}</p>
@@ -166,30 +185,47 @@ export function LessonContext({ modules, activities, activity, criteria }: {
   </div>;
 }
 
-export function CourseOutline({ modules, activities, criteria, selectedId, portfolioOpen = false, onOpen }: {
+const narrowOutlineQuery = "(max-width: 1050px)";
+function subscribeToOutlineWidth(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(narrowOutlineQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+function getNarrowOutline() {
+  return typeof window.matchMedia === "function" && window.matchMedia(narrowOutlineQuery).matches;
+}
+
+export function CourseOutline({ modules, activities, criteria, selectedId, portfolioOpen = false, onOpen, review = false }: {
   modules: CourseModule[]; activities: CourseActivity[]; criteria: RubricCriterion[];
-  selectedId: string; portfolioOpen?: boolean; onOpen: (id: string) => void;
+  selectedId: string; portfolioOpen?: boolean; onOpen: (id: string) => void; review?: boolean;
 }) {
-  const [expanded, setExpanded] = useState(true);
+  const narrow = useSyncExternalStore(subscribeToOutlineWidth, getNarrowOutline, () => false);
+  const [outlineOverride, setOutlineOverride] = useState<{ activityId: string; expanded: boolean }>();
+  const expanded = outlineOverride && (!narrow || outlineOverride.activityId === selectedId)
+    ? outlineOverride.expanded : !narrow || !selectedId;
   const outlineId = useId();
   return (
     <nav aria-label="Module lessons" className={`course-outline${expanded ? "" : " outline-collapsed"}`}>
       <button type="button" className="outline-toggle" aria-expanded={expanded} aria-controls={outlineId}
-        onClick={() => setExpanded(value => !value)}>{expanded ? "Hide module outline" : "Show module outline"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>
+        onClick={() => setOutlineOverride({ activityId: selectedId, expanded: !expanded })}>{expanded ? "Hide module outline" : "Show module outline"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>
       <div id={outlineId} className="outline-modules" hidden={!expanded}>
       {modules.length === 0 && <p>No published modules are available yet.</p>}
       {modules.map(item => (
-        <section key={item.id} className="module-outline">
-          <div className="outline-module-heading"><span className="outline-module-number" aria-hidden="true">{String(item.module_number).padStart(2, "0")}</span><h3><span className="sr-only">Module {item.module_number}: </span>{item.title}</h3></div>
+        <section key={item.id} className="module-outline" aria-labelledby={`${outlineId}-module-${item.id}`}>
+          <div className="outline-module-heading"><span className="outline-module-number" aria-hidden="true">{String(item.module_number).padStart(2, "0")}</span><h2 id={`${outlineId}-module-${item.id}`}><span className="sr-only">Module {item.module_number}: </span>{item.title}</h2></div>
           {!item.is_published && <p className="form-note">Draft module</p>}
           <ul>
             {activities.filter(activity => activity.module_id === item.id).map((activity, index) => (
               <li key={activity.id}>
                 <button type="button" aria-current={selectedId === activity.id ? "page" : undefined}
-                  onClick={() => onOpen(activity.id)}>
+                  onClick={() => {
+                    if (narrow) setOutlineOverride(undefined);
+                    onOpen(activity.id);
+                  }}>
                   <span className="outline-activity-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                   <span className="outline-activity-copy"><strong>{activity.title}</strong>
-                  <span className="outline-activity-kind">{activity.slug === "launch-portfolio" && !portfolioOpen ? "Assessment on hold" : criteria.some(criterion => criterion.activity_id === activity.id) ? "Assignment" : activityExpectsResponse(activity, criteria) ? "Practice · share response" : "Lesson"}
+                  <span className="outline-activity-kind">{activityLabel(activity, criteria, portfolioOpen, review)}
                     {!activity.is_published && " · Draft"}</span></span>
                 </button>
               </li>
@@ -209,7 +245,7 @@ export function AssignmentList({ activities, criteria, submissions, feedback, sc
 }) {
   const assignments = activities.filter(activity => showFeedback
     ? activityExpectsResponse(activity, criteria)
-    : criteria.some(item => item.activity_id === activity.id));
+    : activity.slug === "launch-portfolio" || criteria.some(item => item.activity_id === activity.id));
   const records = assignments.map(activity => {
     const submission = catalog ? undefined : submissions.find(item => item.activity_id === activity.id);
     const review = submission ? feedback.find(item => item.submission_id === submission.id && item.published_at) : undefined;
@@ -221,7 +257,7 @@ export function AssignmentList({ activities, criteria, submissions, feedback, sc
     const total = completeScores ? matchingScores.reduce((sum, score) => sum + Number(score?.awarded_points ?? 0), 0) : null;
     const portfolio = activity.slug === "launch-portfolio";
     const rubricUnreconciled = portfolio && !compareLaunchPortfolioRubric(assignmentCriteria).matchesAcademicDraft;
-    const onHold = portfolio && (!portfolioOpen || rubricUnreconciled);
+    const onHold = isPortfolioHeld(activity, assignmentCriteria, portfolioOpen);
     const hasDraft = !catalog && draftActivityIds.includes(activity.id);
     return { activity, submission, review, assignmentCriteria, maximum, matchingScores, total, onHold, rubricUnreconciled, hasDraft };
   });
@@ -257,7 +293,7 @@ export function AssignmentList({ activities, criteria, submissions, feedback, sc
                   <span>{Math.round(total / maximum * 100)}% · points earned</span>
                 </div>}
               </header>
-              {onHold && <p className="form-note">{catalog ? "Final submission and grading are not available until the assessment is approved." : "You may save a draft; final submission and grading are not available until the assessment is approved."}</p>}
+              {onHold && <p className="form-note">{catalog ? "Preparation and criteria are available. Final submission and grading are not available until the assessment is approved." : "You may save a draft; final submission and grading are not available until the assessment is approved."}</p>}
               {review && !onHold && maximum > 0 && total === null && <p className="form-note">Criterion scores are not complete; a total is not available.</p>}
               {showFeedback && review && !onHold && total !== null && <ul className="record-criteria" aria-label="Rubric scores">
                 {assignmentCriteria.map((criterion, index) => {
@@ -294,9 +330,20 @@ const moduleTargets: Readonly<Record<string, string>> = {
   "launch-portfolio": "Module 2, Day 7. Submit after you have considered the feedback and documented a safe attempt or barrier.",
 };
 
-export function ActivityPacing({ slug }: { slug: string }) {
-  const target = moduleTargets[slug];
-  return target ? <p className="form-note"><strong>Module pacing:</strong> {target} Day 1 begins when your facilitator opens the module. Follow any schedule your facilitator shares.</p> : null;
+const reviewPacing: Readonly<Record<string, string>> = {
+  "direction-comparison": "Module 1, Day 3. Enrolled learners share their comparison for formative feedback.",
+  "project-direction-brief": "Module 1, Day 7. Enrolled learners submit the Brief after considering comparison feedback.",
+  "first-move-card": "Module 2, Day 3. Enrolled learners share the card for facilitator feedback.",
+  "first-move-revision": "Module 2, Day 5. Enrolled learners complete their revision or retention note after receiving feedback.",
+};
+
+export function ActivityPacing({ slug, review = false, portfolioOnHold = false }: {
+  slug: string; review?: boolean; portfolioOnHold?: boolean;
+}) {
+  const target = slug === "launch-portfolio" && portfolioOnHold
+    ? "Module 2, Day 7 is the planned milestone. Prepare the portfolio after considering feedback and documenting a safe attempt or barrier."
+    : (review ? reviewPacing : moduleTargets)[slug];
+  return target ? <p className="form-note"><strong>Module pacing:</strong> {target} Day 1 begins when the facilitator opens the module.{!review && " Follow any schedule your facilitator shares."}</p> : null;
 }
 
 export function CourseResources({ activities, onOpen, review = false }: { activities: CourseActivity[]; onOpen?: (id: string) => void; review?: boolean }) {
@@ -323,6 +370,11 @@ export function CourseResources({ activities, onOpen, review = false }: { activi
           </article>;
         })}
       </section>
+      <h3>Worksheets and templates</h3>
+      {activities.some(activity => activity.slug === "module-one-introduction") && <ul>
+        <li><a className="back-link" href={review ? "/review-materials/project-launch-worksheets.txt" : "/resources/project-launch-worksheets.txt"} download>Download the project worksheets and first-action checklist (plain text)</a></li>
+        {activities.some(activity => activity.slug === "launch-portfolio") && <li><a className="back-link" href={review ? "/review-materials/launch-portfolio-template.txt" : "/resources/launch-portfolio-template.txt"} download>Download the Launch Portfolio template (editable plain text)</a></li>}
+      </ul>}
       {activities.some(activity => activity.slug === "project-direction-lesson") && <section aria-labelledby="optional-resources-heading">
         <h3 id="optional-resources-heading">Optional enrichment</h3>
         <p>These resources are not required viewing or reading. Use them if they help you think about your own project.</p>
@@ -332,18 +384,12 @@ export function CourseResources({ activities, onOpen, review = false }: { activi
           <a className="back-link" href="https://www.lib.ncsu.edu/videos/picking-your-topic-is-research" target="_blank" rel="noopener noreferrer">Video and transcript (opens in a new tab)</a>
         </article>
       </section>}
-      <h3>Worksheets and external practice</h3>
-      {activities.some(activity => activity.slug === "module-one-introduction") && <ul>
-        <li><a className="back-link" href={review ? "/review-materials/project-launch-worksheets.txt" : "/resources/project-launch-worksheets.txt"} download>Download the project worksheets and first-action checklist (plain text)</a></li>
-        {activities.some(activity => activity.slug === "launch-portfolio") && <li><a className="back-link" href={review ? "/review-materials/launch-portfolio-template.txt" : "/resources/launch-portfolio-template.txt"} download>Download the Launch Portfolio template (editable plain text)</a></li>}
-      </ul>}
       {resources.map(({ activity, url }) => <article className="assignment-card" key={activity.id + url}>
         <h3>{activity.title}</h3>
         <a className="back-link" href={url} target="_blank" rel="noopener noreferrer">
           {new URL(url).hostname === "project-launch-gauntlet.vercel.app" ? "Open Project Launch Gauntlet" : `Open ${new URL(url).hostname}`} (opens in new tab)
         </a>
       </article>)}
-      {resources.length === 0 && <p>Resources will appear here when they are added to published lessons.</p>}
     </section>
   );
 }
