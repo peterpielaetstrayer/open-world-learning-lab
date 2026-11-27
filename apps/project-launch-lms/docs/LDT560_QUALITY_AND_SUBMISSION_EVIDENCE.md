@@ -1,6 +1,8 @@
 # Project Launch Lab | LDT 560 assessment and quality evidence
 November 22, 2026 · Review draft for Assignment 6.1 and LA 5.1
 
+For the current release decision and assessment parity gate, see the [November 27 final release checkpoint](FINAL_RELEASE_HANDOFF_2026-11-27.md).
+
 ## Course-design self-review and improvements
 
 This self-review follows the five design areas identified in the Assignment 6.1 instructions and the OLC design review’s emphasis on alignment, interaction, authentic assessment, inclusion, and accessibility. The two assigned USD templates still returned 403. Use their official labels and scoring scale once the templates can be opened. Evidence below supports individual judgments; it does not assert an official score, endorsement, or attestation.
