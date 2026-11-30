@@ -6,6 +6,7 @@ import {
   type CourseSection
 } from "@/app/studio/course-navigation";
 import { CourseMedia } from "@/app/studio/course-media";
+import { courseEvaluationComment, courseEvaluationStatements } from "@/app/studio/course-evaluation-instrument";
 import { LessonText } from "@/app/studio/lesson-text";
 import { LaunchPortfolioPreparation, LaunchPortfolioRubricReview } from "@/app/studio/launch-portfolio-rubric";
 import { sortCourseActivities } from "@/app/studio/activity-order";
@@ -17,19 +18,7 @@ const modules = reviewCourseData.modules;
 const activities: CourseActivity[] = reviewCourseData.activities;
 const criteria: RubricCriterion[] = reviewCourseData.criteria;
 const quiz = reviewCourseData.quiz;
-const survey = [
-  "The course explained what I would be able to do.",
-  "I could find the next activity without help.",
-  "The resources were readable and easy to use.",
-  "The project-direction practice helped me compare possible projects (for example, the Gauntlet, text case or guided lesson).",
-  "The Direction Brief helped me choose a focused project.",
-  "First Move Studio helped me design a useful first test.",
-  "Feedback helped me make or justify a change.",
-  "The assignment criteria made expectations clear.",
-  "The course helped me judge whether a project idea was feasible given my available time, resources, and support.",
-  "I can apply the course’s project decision-making process (choosing a direction, planning a first action, and learning from evidence and feedback) to another project.",
-  "What would make this course better? (Optional)"
-];
+const survey = [...courseEvaluationStatements, courseEvaluationComment];
 
 const nav: { id: ReviewSection; label: string }[] = [
   { id: "home", label: "Home" },

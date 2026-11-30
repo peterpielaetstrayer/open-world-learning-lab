@@ -2,6 +2,7 @@
 
 import { useId, useState, useSyncExternalStore } from "react";
 import { CourseMedia } from "./course-media";
+import { GAUNTLET_URL } from "./gauntlet-bridge";
 import { LessonText, getResourceUrl } from "./lesson-text";
 import type { CourseActivity, CriterionScore, LearnerSubmission, PublishedFeedback, RubricCriterion } from "@/lib/course-types";
 import { activityExpectsResponse } from "./activity-order";
@@ -25,15 +26,15 @@ export function CourseHome({ description, modules, activities, submissions, feed
   return (
     <section className="course-dashboard" aria-labelledby="course-home-heading">
       <div className="course-welcome">
-        <p className="eyebrow">Project Launch Lab · Your learning studio</p>
-        <h2 id="course-home-heading">Start with curiosity. Leave with a next move.</h2>
-        <p className="course-home-lead">Project Launch Lab is the starting phase of a longer project you choose. Bring an interest, question or idea; you do not need a finished plan. Here you will choose a direction, plan a realistic first action, and learn from what happens or document a genuine barrier.</p>
+        <p className="eyebrow course-welcome-label">Project Launch Lab · Your learning studio</p>
+        <h2 id="course-home-heading">From curiosity to a first move</h2>
         <div className="studio-actions">
           {beginning && <button type="button" className="feedback-button" onClick={() => submittedCount ? onModules() : onOpen(beginning.id)}>
-            {instructor ? "Open first activity" : submittedCount ? "Open module pathway" : "Begin exploring"}
+            {instructor ? "Open first activity" : submittedCount ? "Open module pathway" : "Begin Module 1"}
           </button>}
           {(!submittedCount || instructor) && <button type="button" className="secondary-button" onClick={onModules}>View the module map</button>}
         </div>
+        <p className="course-home-lead">Bring a question you care about. Choose a direction and plan a safe first action.</p>
         <p className="course-small"><strong>Getting started:</strong> Follow the module pathway in order. You can return to readings and examples whenever you need them. {synthetic ? " This sample shows four activities." : review ? " Find readings and worksheets in Resources." : " Use Resources for worksheets and Discussions for course questions."}</p>
 
 
@@ -348,9 +349,13 @@ export function ActivityPacing({ slug, review = false, portfolioOnHold = false }
 
 export function CourseResources({ activities, onOpen, review = false }: { activities: CourseActivity[]; onOpen?: (id: string) => void; review?: boolean }) {
   const resources = activities.flatMap(activity => {
-    const urls = [...new Set(activity.instructions.split(/\r?\n/)
-      .map(line => getResourceUrl(line.trim())?.href).filter((url): url is string => Boolean(url)))];
-    return urls.map(url => ({ activity, url }));
+    const urls = new Set<string>();
+    for (const line of activity.instructions.split(/\r?\n/)) {
+      const block = line.trim();
+      const url = block === "[[gauntlet-bridge]]" ? GAUNTLET_URL : getResourceUrl(block)?.href;
+      if (url) urls.add(url);
+    }
+    return Array.from(urls, url => ({ activity, url }));
   });
   return (
     <section aria-labelledby="resources-heading">

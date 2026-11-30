@@ -298,7 +298,7 @@ test("unknown saved lesson format is not silently overwritten", async () => {
 test("learner dashboard shows the course journey, safe choices and honest progress", async () => {
   resetData();
   render(React.createElement(StudioPage));
-  const heading = await screen.findByRole("heading", { name: /Start with curiosity/ });
+  const heading = await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   assert.ok(heading);
   const outcomes = screen.getByRole("heading", { name: "What you will learn" }).closest("section");
   assert.ok(outcomes, "Original course outcomes are visible on the actual course home");
@@ -308,9 +308,9 @@ test("learner dashboard shows the course journey, safe choices and honest progre
   assert.match(outcomes.textContent, /document a genuine barrier/);
   assert.match(screen.getByText(/These counts track shared responses and feedback/).textContent, /not mastery/);
   assert.ok(screen.getByText(/You do not need to buy anything/));
-  assert.ok(screen.getByRole("button", { name: "Begin exploring" }));
+  assert.ok(screen.getByRole("button", { name: "Begin Module 1" }));
   assert.ok(screen.getByRole("heading", { name: "Discover & Define" }));
-  fireEvent.click(screen.getByRole("button", { name: "Begin exploring" }));
+  fireEvent.click(screen.getByRole("button", { name: "Begin Module 1" }));
   assert.ok(screen.getByText("Compare two options."));
 });
 
@@ -319,7 +319,7 @@ test("ungraded responses and published feedback are discoverable in Feedback", a
   db.pll_submissions.push({ id: "response-1", activity_id: "practice-1", course_id: "course-1", learner_id: "learner-1", response_text: "I chose a smaller test.", submitted_at: "2026-11-18T12:00:00Z" });
   db.pll_feedback.push({ id: "feedback-1", course_id: "course-1", submission_id: "response-1", summary: "Good constraint analysis. Now ask what you can observe.", published_at: "2026-11-18T12:30:00Z" });
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   assert.ok(screen.getByText("of 2 requested responses shared"));
   fireEvent.click(screen.getByRole("button", { name: "Feedback" }));
   assert.ok(screen.getByRole("heading", { name: "Your work and feedback" }));
@@ -331,7 +331,7 @@ test("protected design preview distinguishes fictional states and navigates to f
   render(React.createElement(SyntheticStudio));
   assert.ok(screen.getByText(/Fictional learner preview/));
   assert.ok(screen.getByRole("button", { name: "Starting learner" }));
-  assert.ok(screen.getByRole("heading", { name: /Start with curiosity/ }));
+  assert.ok(screen.getByRole("heading", { name: /From curiosity to a first move/ }));
   fireEvent.click(screen.getByRole("button", { name: "Example with feedback" }));
   assert.ok(screen.getByText("of 4 requested responses shared"));
   fireEvent.click(screen.getByRole("button", { name: "Feedback" }));
@@ -347,7 +347,7 @@ test("entry diagnostic explains the starting point and prepares a real ungraded 
   resetData();
   db.pll_activities[0].instructions = "[[entry-diagnostic]]";
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
   await screen.findByText("No saved reflection yet");
@@ -382,7 +382,7 @@ test("direction lesson draft can be prepared for the actual LMS response without
   resetData();
   db.pll_activities[0].instructions = "[[project-direction-lesson]]";
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
   fireEvent.click(await screen.findByRole("button", { name: /My draft/ }));
@@ -403,7 +403,7 @@ test("two-direction comparison prepares a formative draft and respects overwrite
   resetData();
   db.pll_activities[0].instructions = "[[direction-comparison]]";
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
   await screen.findByText("No saved comparison yet");
@@ -461,7 +461,7 @@ test("optional Gauntlet insight accompanies personal comparison without requirin
   resetData();
   db.pll_activities[0].instructions = "[[gauntlet-bridge]]\n\n[[direction-comparison]]";
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
   await screen.findByText("No saved comparison yet");
@@ -496,7 +496,7 @@ test("authenticated Module 2 First Move Card prepares but does not silently subm
   resetData();
   addModuleTwoActivity("First Move Card", "[[first-move-card]]");
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /First Move Card/ }));
   await screen.findByText("No saved plan yet");
@@ -556,7 +556,7 @@ test("real-obstacle path transfers honest conditions and no invented attempt int
   resetData();
   addModuleTwoActivity("Evidence or obstacle", "[[first-move-evidence]]");
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Evidence or obstacle/ }));
   await screen.findByText("No saved evidence record yet");
@@ -665,7 +665,7 @@ test("separate authenticated feedback follow-up cannot overwrite an earlier fina
     learner_id: "learner-1", response_text: originalText, submitted_at: "2026-11-18T12:00:00Z" });
   window.confirm = () => true;
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Feedback revision follow-up/ }));
   await screen.findByText("No saved revision yet");
@@ -786,7 +786,7 @@ test("source-only Module 2 foundation markers render in a hypothetical authentic
   addModuleTwoActivity("First-step foundations",
     "[[first-step-mini-lesson]]\n\n[[maya-garden-model]]\n\n[[first-step-checks]]");
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /First-step foundations/ }));
   assert.ok(screen.getByRole("heading", { name: "What makes a first step feasible?" }));
@@ -838,9 +838,9 @@ test("new instructional introduction is first but not an outstanding response", 
     instructions: "Welcome: read this before practicing.", is_published: true,
   });
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   assert.ok(screen.getByText("of 2 requested responses shared"));
-  fireEvent.click(screen.getByRole("button", { name: "Begin exploring" }));
+  fireEvent.click(screen.getByRole("button", { name: "Begin Module 1" }));
   assert.ok(screen.getByText("Welcome: read this before practicing."));
   assert.match(screen.getByText(/no final shared response is required/i).textContent,
     /no final shared response/i);
@@ -853,7 +853,7 @@ test("after sharing a response, home returns the learner to the ordered pathway"
     learner_id: "learner-1", response_text: "I chose a smaller step.", submitted_at: "2026-11-18T12:00:00Z",
   });
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Open module pathway" }));
   assert.ok(screen.getByRole("navigation", { name: "Module lessons" }));
   assert.ok(screen.getByRole("button", { name: /Practice choosing/ }));
@@ -1014,7 +1014,7 @@ test("Ari checklist is a separate ungraded artifact that prepares and saves only
   resetData();
   addModuleTwoActivity("First Move Studio", "[[first-move-studio]]");
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /First Move Studio/ }));
   await screen.findByText("No saved scenario yet");

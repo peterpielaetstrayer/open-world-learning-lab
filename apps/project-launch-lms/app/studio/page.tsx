@@ -358,7 +358,7 @@ export default function StudioPage() {
 
   return (
     <StudioFrame>
-      <div className="studio-top">
+      <div className="studio-top course-masthead">
         <div>
           <p className="eyebrow">{isInstructor ? "Instructor" : "Student"}</p>
           <h1>{courseTitle}</h1>

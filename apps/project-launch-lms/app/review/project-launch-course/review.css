@@ -31,7 +31,7 @@
  .faculty-review .module-outline{border:1px solid #bed0c4;padding:18px;min-width:0}
 }
 @media(max-width:1050px){
- .faculty-review #review-lesson-title{scroll-margin-top:80px}
+ .faculty-review #review-lesson-title{scroll-margin-top:104px}
 }
 @media(max-width:860px){
  .faculty-review .course-layout{grid-template-columns:minmax(0,1fr)}
@@ -43,3 +43,8 @@
  .faculty-review .review-access{line-height:1.35}
 }
 @media(prefers-reduced-motion:reduce){.faculty-review *{scroll-behavior:auto!important}}
+@media(max-width:430px){
+ .faculty-review.studio-container{padding-top:12px}
+ .review-masthead h1{font-size:clamp(1.6rem,6.5vw,1.95rem)}
+ .faculty-review .course-welcome h2{font-size:clamp(1.55rem,6vw,1.8rem)}
+}

@@ -2,6 +2,67 @@
 
 November 27, 2026 · LDT 560 Module 6
 
+## November 30 completion candidate
+
+The production alias remains on November 27 deployment `dpl_3oWT46VyjeAepYQ2zFNctZQZYwxv`, release `e51014b7d02d9abc8fc473fbfbd0ae5327b50f3c`. Production readback found 18 published activities, ten quiz items, zero quiz attempts and zero evaluation responses. The controlled production onboarding and Direction Brief review round trip passed after the November 27 handoff. Earlier sections below preserve historical gates.
+
+### Candidate scope
+
+- Shared narrow navigation keeps Evaluation on a balanced row and gives focus rings space. The shorter course masthead and Home entry put the first activity sooner in the reading order. The existing module-outline control stays above the focused heading after narrow-screen lesson transitions.
+- Reviewer already had the Jordan/Tessa distinction, optional Gauntlet with Devon's text case, and the expanded Direction Brief guidance. The enrolled database did not. The forward and rollback scripts under `supabase/release/` cover the Home description and five Module 1 instruction records, using exact course ID, activity IDs, prior text, published count and restrictive-hold preconditions. Review and enrolled copy preserve their role-specific actions. The Resources link survives moving the game inside the bridge. Course outcomes, rubric criteria, point scales, quiz stems and keys are unchanged.
+- Reviewer and enrolled evaluation already had the same revised ten statements. Both now import one instrument, preserving wording and order. Evaluation remains ungraded and account-associated, with facilitator access to submitted comments and a single response per account per course.
+- The content transaction has its own approval and rollback, separate from both application promotion and any future Portfolio decision. Freeze and review the exact candidate. After authorization, apply the content script, compare all six delivered fields against the candidate and verify both course modes. Restore the application and use its companion content rollback if the coordinated release fails. Stop on drift.
+
+### Original course requirements checklist
+
+Evidence is mapped to the two-page USD Capstone LMS Course Requirements checklist, distinct from the Assignment 6.1 design scorecard and QA attestation.
+
+| Original checklist requirement | Disposition |
+| --- | --- |
+| Course title | Present in published studio and public reviewer. |
+| Course dates, where applicable | Relative course pacing: Module 1 days 3 and 7, Module 2 days 3, 5 and 7 for preparation. No cohort calendar is set. If a cohort is scheduled, the facilitator supplies calendar dates. |
+| Prerequisites, where applicable | Home says no prior project-building experience or AI tools are required. |
+| Facilitator bio and contact | Home names Peter and describes his role. It directs enrolled learners to Course questions for general help and private course responses for project-specific help. Check whether the assigned scorecard additionally expects an email channel. |
+| Text welcome announcement | Facilitator's written welcome appears on course Home. A separately posted announcement was not verified. The welcome is visible without navigating to another page. |
+| Course overview video | Home contains the course overview, caption track and text transcript. Previous production playback evidence applies. |
+| Home description | Present in both modes. Candidate reconciles the sequence and optional practice while retaining role-specific actions. |
+| Course learning outcomes | Six outcomes visible on Home. The candidate preserves their wording. |
+| Q&A and peer-to-peer forums | Course questions and Peer feedback are present; prior role rehearsal covered posts/replies. Fresh separate-account browser forum acceptance remains open. |
+| At least two content modules, including LDT 555 module | Discover & Define (7) and Plan & Launch (11), all published. |
+| Module introductions and conclusions in both modules | Both intros and readings open the module. Both conclusions recap and hand off to the next stage. |
+| MLOs mapped to CLOs in both modules | The existing `WHOLE_COURSE_ALIGNMENT_CROSSWALK_2026-11-24.md` records the instructional mapping. Confirm the faculty disposition of the foundational MLO versus independent graded-transfer distinction before attesting direct alignment. |
+| Assigned readings in both modules | Three Lenses, One Decision and An Informative First Move; present within module intros and linked from Resources. |
+| One original multimedia product in each module | Decision lenses film and interactive lesson in Module 1; First Move film and authored scenario in Module 2. Captions/transcripts available. Full sound-to-caption comparison remains open. |
+| Other media, where applicable | Optional Gauntlet and NC State topic-narrowing resource. Devon's alternative provides in-course text practice when the game is unavailable. |
+| At least one eligible activity per module with intro, directions, resources as applicable and due date | M1 Compare Two Directions by Day 3. M2 First Move Card by Day 3 with feedback/revision by Day 5. Both are individual artifacts. Peer discussion is available as optional practice. |
+| One rubric-graded, MLO-aligned assignment per module, with intro, directions, format, submission requirements and due date | M1 Direction Brief with embedded 30-point rubric; production scored workflow verified. Candidate supplies preparation and format guidance. M2 Launch Portfolio with 60-point embedded rubric, preparation template and Day 7 preparation milestone. Production final submission/scoring remain held, so operational graded M2 delivery is unresolved. Direct MLO alignment disposition remains as noted above. |
+| Additional formative or instructional experiences, as chosen | Entry reflection, case practice, worked examples, formative reviews, revision and exit reflection. |
+| One LMS-graded ten-question quiz with correct and incorrect feedback | Present, aligned across reviewer and enrolled modes. Server-only grading, protected keys and one attempt per learner. Current authenticated browser receipt for a fresh attempt remains open. |
+| Clearly identified summative assessment | Launch Portfolio. Design, rubric and preparation are visible. Functional production grading requires the explicit gate below. |
+| Embedded resources | Two readings, project worksheets, first-action checklist, editable Portfolio template, media and transcripts in modules/Resources. |
+| Course evaluation survey | Ten Level 1 items and optional comment. Design and single-response/privacy controls verified. Fresh full authenticated browser submission/receipt remains open. |
+
+### Launch Portfolio decision
+
+The original LMS rubric was three 10-point criteria. The submitted LA 4.1 design calls for four 15-point criteria, with 0/5/10/15 performance levels and a legitimate documented-barrier pathway. The submission hold initially closed a server-side gap while scoring was misaligned. Separate score insert/update holds prevented a final grade under the wrong rubric. The rubric and score-band trigger are now installed. Production readback found zero Portfolio finals and scores, all three restrictive policies and an active trigger.
+
+The course checklist expects a rubric-graded assignment in each module. A visible summative rubric and an editable draft do not complete the Module 2 grading workflow. Resolve this explicitly with Dr. Evans or approve a separately staged, accepted Portfolio release. Day 7 stays a preparation milestone while held. Before considering release, document the applicable academic rubric and MLO disposition, and preserve the safe attempt or genuine barrier as equivalent evidence. Verify the four descriptions and 0/5/10/15 trigger, all three holds and zero target finals/scores immediately before any operation. If finals or scores exist, stop for a record-preserving decision. Use the existing `open_portfolio_grading.sql` only after separately reviewing its preconditions and approval scope. The candidate copy update does not open the Portfolio.
+
+In controlled acceptance, prove learner A draft and final, facilitator four-level scoring with an invalid score refused, published feedback and receipt visible to A, learner B/nonmember denied, and valid assistive/reflow interaction. Reconcile Home, pacing and held reviewer labels before an approved opening. For rollback, use the separately reviewed restore_portfolio_holds.sql with the three original policy bodies. The first-install migration refuses when historical Portfolio records exist. Confirm the open RPC returns false, and restore app/copy together. Do not delete work or grades created during an approved window.
+
+### Verification evidence from the November 30 candidate
+
+- Actual application source matched the approved Git HEAD for each modified existing path. Guarded patch preflight exercised application and reversal on the verified bytes, with Windows line endings normalized for comparison.
+- Lint, TypeScript, and 86 lesson, formative, activity-order, assessment, quiz-parity and synthetic accessibility/contrast tests passed. The Windows sandbox required a temporary Webpack output-directory workaround for the production-format build. The workaround and QA fixtures never enter the release patch.
+- PostgreSQL 17 isolated rehearsal applied the six content corrections, rejected repeat application, restored the exact baseline and rejected stale text atomically. Simulated learner/facilitator roles exercised correct and incorrect quiz feedback, duplicate quiz and evaluation rejection, private draft and review access, a nonmember denial, the held Portfolio denial, and isolated Portfolio submission and four-band scoring. The separate restoration transaction restored all three policies, refused repeat application and retained the published feedback. This verifies database behavior on synthetic records. It does not exercise the production authenticated browser.
+- The narrow-screen rendered review uncovered two overflowing radio groups in Module 2 revision and evidence. The shared radio rule keeps both controls and wrapping labels inside the card. It also exposed an override in the reviewer outline's original scroll offset, corrected in the reviewer stylesheet.
+- Chrome candidate review covered Home at 1280, 768, 390 and 320 CSS pixels, and a 640 CSS pixel reflow simulation at device scale 2. At 320, the first activity button now ends at 569 pixels from the top (811 before the final compaction), and Quiz and Evaluation share a row. All 18 reviewer lessons advanced in order without document overflow while the selected heading had focus and the outline control remained visible. The local sign-in form and synthetic learner Home/Feedback rendered. No application console errors were recorded. Media requests in this browser harness were bypassed; preserve the earlier playback evidence. A real authenticated candidate walkthrough, true browser zoom and assistive-technology audio remain pending.
+- The external NC State enrichment page and transcript resolved. Live Gauntlet availability was not confirmed from this browser environment. Both viewer roles keep Devon's in-course alternative and the optional game destination.
+
+### Pending acceptance and delivery
+
+The official Scorecard and QA Checklist require Peter's USD session. The controlled accounts still need candidate authenticated visual verification, true 200% browser zoom, Narrator/NVDA, and full caption-to-audio comparison. Do not assume screen-reader or whole-course WCAG acceptance from sampled checks. Named reviewers remain uninvited. Dr. Evans is intended as facilitator and Jenna as learner; verify Jenna's exact address. Do not submit to Canvas without Peter's approval. Use the unchanged authenticated course link and the two official completed USD Commenter documents for Assignment 6.1.
+
 ## Release approval package · November 27, 2026
 
 **Status: Windows production build and installed parity check passed. Release remains on hold for manual and authenticated acceptance and explicit authorization.** Peter confirmed that Next.js 16.4.5 compiled, TypeScript passed, and all 12 static pages generated on the actual Windows checkout. The local build ID and route manifest corroborate the production build output, including `/review/project-launch-course` and `/studio`. The installed parity check passed, and `git diff --check` reported only line-ending warnings. The generated `next-env.d.ts` now matches HEAD. Verified build ID: `fY31hFQF49xGEh2cZHA_K`. The earlier sandbox compilation failures are historical. The proposed SQL remains unexecuted in production.
