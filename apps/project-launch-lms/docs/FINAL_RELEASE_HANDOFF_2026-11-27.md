@@ -13,6 +13,12 @@ The production alias remains on November 27 deployment `dpl_3oWT46VyjeAepYQ2zFNc
 - Reviewer and enrolled evaluation already had the same revised ten statements. Both now import one instrument, preserving wording and order. Evaluation remains ungraded and account-associated, with facilitator access to submitted comments and a single response per account per course.
 - The content transaction has its own approval and rollback, separate from both application promotion and any future Portfolio decision. Freeze and review the exact candidate. After authorization, apply the content script, compare all six delivered fields against the candidate and verify both course modes. Restore the application and use its companion content rollback if the coordinated release fails. Stop on drift.
 
+### Cross-experience release reconciliation
+
+The enrolled learner and facilitator use the same Studio shell and Supabase content. The read-only route shares CourseHome, CourseOutline, LessonContext, ActivityPacing, AssignmentList, CourseResources, LessonText, CourseMedia, and the academic rubric. It uses a curated snapshot for course copy and public quiz data. Submission, grading, feedback, and permissions belong to the enrolled workflow. Retain prior rendered reviewer evidence separately from real authenticated walkthroughs. The exact six-field release and its inverse, approved quiz public projection, and eight duplicated media and resource files are covered by automated parity checks.
+
+The current held release may be accepted independently. Before any Portfolio opening, ship and accept matching Module 2 Day 7, assignment instructions, and reviewer status wording. The current reviewer hardcodes the hold and the enrolled Module 2 pacing text describes Day 7 preparation. Opening SQL alone would create a discrepancy. First accept the approved live submission milestone and role wording in an isolated release rehearsal, then authorize the exact application, copy change and hold removal. Confirm the permanent score trigger and row security after releasing only the three named restrictive policies. Reapply the existing guarded restoration if needed, preserving existing work and scores. The opening script now also requires RLS, the expected restrictive policies, and no target finals or scores before it can run.
+
 ### Original course requirements checklist
 
 Evidence is mapped to the two-page USD Capstone LMS Course Requirements checklist, distinct from the Assignment 6.1 design scorecard and QA attestation.

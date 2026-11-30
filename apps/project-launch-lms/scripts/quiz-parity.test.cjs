@@ -36,3 +36,46 @@ if (process.env.PLL_QUIZ_PROJECTION_PATH) {
     assert.deepEqual(actual, reviewer.quiz);
   });
 }
+
+test("the six-field release and reviewer share their instructional copy", () => {
+  const copy = read("supabase/release/reconcile_course_framing_and_module_one.sql");
+  const rollback = read("supabase/release/rollback_course_framing_and_module_one.sql");
+  const home = (source, field) => source.split(field + " constant text := $pll_copy$")[1].split("$pll_copy$")[0];
+  const rows = source => [...source.matchAll(/\('([a-f0-9-]{36})'::uuid, '([a-z-]+)', \$pll_copy\$([\s\S]*?)\$pll_copy\$, \$pll_copy\$([\s\S]*?)\$pll_copy\$\)/g)]
+    .map(([, id, slug, before, after]) => ({ id, slug, before, after }));
+  const core = text => text.split("\n\n").slice(0, -1);
+  const forward = rows(copy);
+
+  assert.deepEqual(core(reviewer.description), core(home(copy, "desired_home")));
+  assert.equal(home(rollback, "desired_home"), home(copy, "expected_home"));
+  assert.equal(home(rollback, "expected_home"), home(copy, "desired_home"));
+  assert.deepEqual(forward.map(row => row.slug), [
+    "module-one-introduction", "project-direction-lesson", "gauntlet-practice",
+    "direction-comparison", "project-direction-brief",
+  ]);
+  assert.deepEqual(rows(rollback), forward.map(({ id, slug, before, after }) => ({ id, slug, before: after, after: before })));
+  for (const { id, slug, after } of forward) {
+    const activity = reviewer.activities.find(item => item.id === id && item.slug === slug);
+    assert.ok(activity?.is_published, slug);
+    if (slug === "gauntlet-practice") {
+      assert.equal(activity.instructions, after, slug);
+    } else {
+      // The final block describes different actions available to each audience.
+      assert.deepEqual(core(activity.instructions), core(after), slug);
+      if (slug === "module-one-introduction" || slug === "project-direction-brief") {
+        const milestones = text => [...text.matchAll(/\bDay (\d+)\b/g)].map(match => match[1]).sort();
+        assert.deepEqual(milestones(activity.instructions), milestones(after), slug);
+      }
+    }
+  }
+});
+
+test("reviewer and enrolled course ship identical media and resources", () => {
+  for (const asset of ["overview.mp4", "overview.vtt", "direction.mp4", "direction.vtt", "firstmove.mp4", "firstmove.vtt",
+    "launch-portfolio-template.txt", "project-launch-worksheets.txt"]) {
+    const folder = asset.endsWith(".txt") ? "resources" : "media";
+    const enrolled = fs.readFileSync(path.join(app, "public", folder, asset));
+    const reviewed = fs.readFileSync(path.join(app, "public", "review-materials", asset));
+    assert.ok(enrolled.equals(reviewed), asset);
+  }
+});

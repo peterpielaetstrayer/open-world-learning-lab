@@ -6,6 +6,14 @@
 
 For Project Launch Lab to be more effective **for this learning experience**, the system must integrate learner ownership, carefully sequenced lessons, meaningful evidence, timely feedback, and complete instructor/reviewer functionality. We are not reproducing Canvas's general-purpose feature set.
 
+## Course consistency and release standard
+
+The authenticated learner experience is the primary instructional product. The facilitator and read-only reviewer use the same approved course, sequence and assessment expectations. Shared course components and styling own navigation, lesson content rendering, resources, media, rubric displays, typography, spacing and responsive behavior. Learner submissions and personal records remain private. Facilitators grade and publish feedback within their scope. The public reviewer exposes instructional prompts without keys or private records.
+
+Published Supabase content serves enrolled roles. The reviewer has a curated source snapshot so it can display the course without exposing the enrolled database. Review each content change against both sources. When they require separate updates, check stable IDs and approved copy, use guarded forward and inverse SQL, and document deliberate role-specific wording. The release tests check quiz prompts and options, shared Home and Module 1 copy, rollback consistency, and media/resource files. The evaluation instrument is shared directly. Keep instructions about due days and grading status consistent with the actual authorized workflow.
+
+Development uses GitHub branches, draft PR checks and a protected Vercel preview. Record verification for learner, facilitator and reviewer separately. Production application promotion, production SQL and changes to assessment holds require explicit approval. Preserve the stable course and reviewer addresses and the authorized rollback paths.
+
 ## Stack
 
 - **Next.js 16 / React 19 / TypeScript**: learner and facilitator interface, server-side route handlers and controlled transactions.
