@@ -425,7 +425,7 @@ export default function StudioPage() {
                   return true;
                 } : undefined} /></div>
               {(activeActivity.slug === "module-two-introduction" || portfolioAssignmentRubric) &&
-                <LaunchPortfolioPreparation introduction={activeActivity.slug === "module-two-introduction"} onHold={activeActivity.slug === "launch-portfolio" ? portfolioSubmissionOnHold : !portfolioOpen} />}
+                <LaunchPortfolioPreparation facilitator={isInstructor} introduction={activeActivity.slug === "module-two-introduction"} onHold={activeActivity.slug === "launch-portfolio" ? portfolioSubmissionOnHold : !portfolioOpen} />}
               {assignedCriteria.length > 0 && !portfolioAssignmentRubric && <>
               <h3>How your work will be evaluated</h3>
               <ul>{assignedCriteria.map(c => <li key={c.id}><strong>{c.title} ({c.maximum_points} points)</strong> — {c.description}</li>)}</ul></>}

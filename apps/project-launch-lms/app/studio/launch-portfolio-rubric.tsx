@@ -82,18 +82,22 @@ export const portfolioDaySeven = {
   review: "Module 2, Day 7 is the Launch Portfolio milestone. Enrolled learners prepare their work after considering feedback and documenting a safe attempt or a genuine barrier. When final submission is available, they submit by Day 7.",
 };
 
-export function LaunchPortfolioPreparation({ review = false, onHold = true, introduction = false }: { review?: boolean; onHold?: boolean; introduction?: boolean }) {
+export function LaunchPortfolioPreparation({ review = false, onHold = true, introduction = false, facilitator = false }: { review?: boolean; onHold?: boolean; introduction?: boolean; facilitator?: boolean }) {
   return <section className="launch-model" aria-labelledby="portfolio-preparation-heading">
     <h3 id="portfolio-preparation-heading">Assemble your Launch Portfolio</h3>
     <p>Start the template as you work through Module 2. Bring together the work you have already developed; do not invent observations or feedback to fill a section.</p>
     <p><a className="back-link" href={review ? "/review-materials/launch-portfolio-template.txt" : "/resources/launch-portfolio-template.txt"} download>Download the Launch Portfolio template (editable plain text)</a></p>
     <p>Open the template in any text editor. {review
       ? "When submission is available, enrolled learners can submit their organized response in the course or arrange an equivalent accessible private format with their facilitator."
-      : introduction
-        ? "Keep a private copy as you work, then open Launch Portfolio for the response box and current submission guidance."
-        : onHold
-        ? "Paste your organized response into Your course response and select Save draft. Keep a private copy while final submission is on hold."
-        : "Paste your organized response into Your course response. Select Save draft to keep working, or Submit final response when ready. A final response goes to your facilitator and cannot be edited afterward."}</p>
+      : facilitator
+        ? onHold
+          ? "Learners can keep a private draft. Final submission and scoring are on hold."
+          : "Learners submit from the Launch Portfolio activity. Use Review submissions to score each criterion and publish feedback."
+        : introduction
+          ? "Keep a private copy as you work, then open Launch Portfolio for the response box and current submission guidance."
+          : onHold
+            ? "Paste your organized response into Your course response and select Save draft. Keep a private copy while final submission is on hold."
+            : "Paste your organized response into Your course response. Select Save draft to keep working, or Submit final response when ready. A final response goes to your facilitator and cannot be edited afterward."}</p>
     <details>
       <summary>Open the portfolio outline and evidence checklist</summary>
       <ol>

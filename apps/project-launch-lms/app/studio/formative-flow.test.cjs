@@ -1005,7 +1005,11 @@ test("approved Portfolio review publishes all four academic grades and feedback"
     submitted_at: "2026-11-18T12:00:00Z" });
   window.confirm = () => true;
   render(React.createElement(StudioPage));
-  fireEvent.click(await screen.findByRole("button", { name: "Review submissions" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Launch Portfolio/ }));
+  assert.ok(screen.getByText(/Use Review submissions to score each criterion and publish feedback/));
+  assert.equal(screen.queryByRole("button", { name: "Submit final response" }), null);
+  fireEvent.click(screen.getByRole("button", { name: "Review submissions" }));
   fireEvent.change(screen.getByLabelText("Submission to review"), { target: { value: "portfolio-qa" } });
   const points = [15, 10, 5, 0];
   academicLaunchPortfolioRubric.forEach((criterion, index) => {
