@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node test for release data. */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const { createHash } = require("node:crypto");
 const path = require("node:path");
 const { test } = require("node:test");
 
@@ -77,5 +78,25 @@ test("reviewer and enrolled course ship identical media and resources", () => {
     const enrolled = fs.readFileSync(path.join(app, "public", folder, asset));
     const reviewed = fs.readFileSync(path.join(app, "public", "review-materials", asset));
     assert.ok(enrolled.equals(reviewed), asset);
+  }
+});
+
+test("Portfolio copy matches the reviewer and its exact rollback, and gates opening", () => {
+  const parse = source => [...source.matchAll(/\('([a-f0-9-]{36})'::uuid, '([a-z-]+)', \$portfolio_copy\$([\s\S]*?)\$portfolio_copy\$, \$portfolio_copy\$([\s\S]*?)\$portfolio_copy\$\)/g)]
+    .map(([, id, slug, before, after]) => ({ id, slug, before, after }));
+  const forward = parse(read("supabase/release/reconcile_portfolio_instruction_copy.sql"));
+  const rollback = parse(read("supabase/release/rollback_portfolio_instruction_copy.sql"));
+  const opening = read("supabase/release/open_portfolio_grading.sql");
+  assert.deepEqual(forward.map(record => record.slug), ["launch-portfolio", "module-two-introduction"]);
+  assert.deepEqual(rollback, forward.map(({ id, slug, before, after }) => ({ id, slug, before: after, after: before })));
+  for (const { id, slug, after } of forward) {
+    const snapshot = reviewer.activities.find(activity => activity.id === id && activity.slug === slug);
+    assert.ok(snapshot?.is_published, slug);
+    const instructions = slug === "launch-portfolio" ? value => value : value => value.split("### Plan your week\n\n").at(-1);
+    assert.equal(instructions(after), instructions(snapshot.instructions), slug);
+    assert.match(after, /(?:Day 7 milestone|60-point rubric)/);
+    assert.doesNotMatch(after, /Final submission and scoring are on hold|After release/);
+    const digest = createHash("md5").update(after, "utf8").digest("hex");
+    assert.ok(opening.includes(`('${id}'::uuid, '${slug}', '${digest}')`), slug);
   }
 });

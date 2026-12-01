@@ -61,7 +61,12 @@ const stubSupabase = {
       return { error: null };
     }
     if (name === "pll_publish_review") {
-      db.pll_feedback.push({ id: "feedback-1", submission_id: values.p_submission_id, summary: values.p_summary, published_at: "2026-11-18T12:00:00Z" });
+      const submission = db.pll_submissions.find(row => row.id === values.p_submission_id);
+      db.pll_feedback.push({ id: "feedback-1", course_id: submission.course_id, submission_id: submission.id, summary: values.p_summary, published_at: "2026-11-18T12:00:00Z" });
+      values.p_scores.forEach((score, index) => db.pll_rubric_scores.push({
+        id: "score-" + index, course_id: submission.course_id, submission_id: submission.id,
+        criterion_id: score.criterion_id, awarded_points: score.points, criterion_note: score.note,
+      }));
       return { error: null };
     }
     return { error: new Error("Unexpected RPC") };
@@ -965,6 +970,7 @@ test("approved rubric and backend release status enable the Portfolio learner su
       position: index + 1, title: rubric.title, description: rubric.evidence, maximum_points: 15,
     });
   }
+  window.confirm = () => true;
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /^Launch Portfolio/ }));
@@ -972,7 +978,11 @@ test("approved rubric and backend release status enable the Portfolio learner su
   const rubric = screen.getByRole("region", { name: /Launch Portfolio assessment — 60 points/ });
   assert.equal(rubric.querySelectorAll("dt").length, 16);
   assert.equal(screen.getByRole("button", { name: "Submit final response" }).disabled, false);
-  assert.equal(calls.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Submit final response" }));
+  await screen.findByRole("region", { name: "Your submitted work" });
+  assert.equal(db.pll_submissions.length, 1);
+  assert.equal(db.pll_submissions[0].learner_id, "learner-1");
+  assert.equal(db.pll_submissions[0].activity_id, "launch-portfolio-1");
 });
 
 test("approved Portfolio review publishes all four academic grades and feedback", async () => {
@@ -1007,6 +1017,18 @@ test("approved Portfolio review publishes all four academic grades and feedback"
   const review = calls.find(call => call.name === "pll_publish_review");
   assert.deepEqual(review.values.p_scores.map(score => score.points), points);
   assert.equal(review.values.p_summary, "QA feedback about the evidence.");
+
+  cleanup();
+  currentUserId = "learner-1";
+  db.pll_memberships = [{ course_id: "course-1", user_id: currentUserId, member_role: "learner" }];
+  // Restoring a hold blocks new writes without hiding prior published scores.
+  db.portfolioOpen = false;
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Feedback", exact: true }));
+  assert.ok(screen.getByText("QA feedback about the evidence."));
+  assert.ok(screen.getByText("30 / 60 points"));
+  const scores = screen.getByRole("list", { name: "Rubric scores" });
+  assert.equal(within(scores).getAllByRole("listitem").length, 4);
 });
 
 
@@ -1380,7 +1402,7 @@ test("learning records distinguish private drafts from published grades and excl
   assert.equal(calls.filter(call => call.kind === "insert" || call.kind === "update").length, 0);
 });
 
-test("faculty review offers a bypass and keeps held Portfolio preparation visible", () => {
+test("faculty review offers a bypass and shows Portfolio preparation without reporting enrolled availability", () => {
   render(React.createElement(ReviewStudio));
   const skip = screen.getByRole("link", { name: "Skip to course content" });
   fireEvent.click(skip);
@@ -1391,13 +1413,13 @@ test("faculty review offers a bypass and keeps held Portfolio preparation visibl
   const outline = screen.getByRole("navigation", { name: "Module lessons" });
   assert.equal(within(outline).queryAllByRole("button").length, 19);
   assert.ok(within(outline).getByRole("button", { name: /Practice choosing a direction.*Optional practice/ }));
-  fireEvent.click(within(outline).getByRole("button", { name: /Launch Portfolio.*Assessment on hold/ }));
+  fireEvent.click(within(outline).getByRole("button", { name: /Launch Portfolio.*Read-only assessment preview/ }));
   assert.equal(document.activeElement.id, "review-lesson-title");
   assert.equal(skip.getAttribute("href"), "#review-lesson-title");
   const lesson = screen.getByRole("region", { name: "Lesson content" });
-  const hold = within(lesson).getByText("Final submission and scoring are on hold.");
+  const availability = within(lesson).getByText(/The enrolled course shows current submission and scoring availability/);
   const template = within(lesson).getByRole("link", { name: /Download the Launch Portfolio template/ });
-  assert.ok(hold.compareDocumentPosition(template) & window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(availability.compareDocumentPosition(template) & window.Node.DOCUMENT_POSITION_FOLLOWING);
   assert.equal(within(lesson).getAllByRole("heading", { name: "Launch Portfolio", exact: true }).length, 1);
   assert.equal(within(lesson).getAllByText(/^Criterion [1-4]:/).length, 4);
 

@@ -8,7 +8,7 @@ import {
 import { CourseMedia } from "@/app/studio/course-media";
 import { courseEvaluationComment, courseEvaluationStatements } from "@/app/studio/course-evaluation-instrument";
 import { LessonText } from "@/app/studio/lesson-text";
-import { LaunchPortfolioPreparation, LaunchPortfolioRubricReview } from "@/app/studio/launch-portfolio-rubric";
+import { LaunchPortfolioPreparation, LaunchPortfolioRubricReview, portfolioAvailability } from "@/app/studio/launch-portfolio-rubric";
 import { sortCourseActivities } from "@/app/studio/activity-order";
 import { reviewCourseData } from "./review-course-data";
 import type { CourseActivity, RubricCriterion } from "@/lib/course-types";
@@ -119,14 +119,14 @@ export function ReviewStudio() {
                   <LessonContext modules={modules} activities={orderedActivities} activity={selected} criteria={criteria} review />
                 </header>
                 {portfolio && <p className="preview-banner review-hold">
-                  <strong>Final submission and scoring are on hold.</strong> The preparation template and 60-point academic rubric are available below.
+                  {portfolioAvailability.review}
                 </p>}
-                <ActivityPacing slug={selected.slug} review portfolioOnHold={portfolio} />
-                {(selected.slug === "module-two-introduction" || portfolio) && <LaunchPortfolioPreparation review />}
+                <ActivityPacing slug={selected.slug} review />
                 <div className="lesson-instruction-body">
                   <LessonText key={selected.id} text={selected.instructions} review headingLevel={3} />
                 </div>
-                {portfolio && <LaunchPortfolioRubricReview onHold={true} />}
+                {(selected.slug === "module-two-introduction" || portfolio) && <LaunchPortfolioPreparation review />}
+                {portfolio && <LaunchPortfolioRubricReview review />}
                 {!portfolio && selectedCriteria.length > 0 && <section aria-label="Assignment rubric">
                   <h3>How your work will be evaluated</h3>
                   <ul>{selectedCriteria.map(item =>
@@ -149,8 +149,8 @@ export function ReviewStudio() {
           </div>}
           {section === "assignments" && <section aria-label="Assignment and rubric review">
             <AssignmentList activities={orderedActivities} criteria={criteria} submissions={[]}
-              feedback={[]} scores={[]} portfolioOpen={false} onOpen={openActivity} showFeedback={false}  catalog={true} />
-            <LaunchPortfolioRubricReview onHold={true} />
+              feedback={[]} scores={[]} onOpen={openActivity} showFeedback={false} catalog readOnly />
+            <LaunchPortfolioRubricReview review />
           </section>}
           {section === "resources" && <>
             <CourseResources activities={orderedActivities} onOpen={openActivity} review />

@@ -70,14 +70,30 @@ export function compareLaunchPortfolioRubric(rows: ReadonlyArray<{ title: string
   return { matchesAcademicDraft: problems.length === 0, actualTotal, academicTotal: 60, problems };
 }
 
-export function LaunchPortfolioPreparation({ review = false }: { review?: boolean }) {
+export const portfolioAvailability = {
+  held: "Final submission and scoring are on hold.",
+  open: "Final submission and facilitator scoring are available in the enrolled course.",
+  review: "The enrolled course shows current submission and scoring availability. This faculty review is read-only.",
+};
+
+export const portfolioDaySeven = {
+  held: "Module 2, Day 7 is the preparation milestone. Prepare your portfolio after considering feedback and documenting a safe attempt or a genuine barrier.",
+  open: "Submit your final Launch Portfolio by Module 2, Day 7, after considering feedback and documenting a safe attempt or a genuine barrier.",
+  review: "Module 2, Day 7 is the Launch Portfolio milestone. Enrolled learners prepare their work after considering feedback and documenting a safe attempt or a genuine barrier. When final submission is available, they submit by Day 7.",
+};
+
+export function LaunchPortfolioPreparation({ review = false, onHold = true, introduction = false }: { review?: boolean; onHold?: boolean; introduction?: boolean }) {
   return <section className="launch-model" aria-labelledby="portfolio-preparation-heading">
     <h3 id="portfolio-preparation-heading">Assemble your Launch Portfolio</h3>
     <p>Start the template as you work through Module 2. Bring together the work you have already developed; do not invent observations or feedback to fill a section.</p>
     <p><a className="back-link" href={review ? "/review-materials/launch-portfolio-template.txt" : "/resources/launch-portfolio-template.txt"} download>Download the Launch Portfolio template (editable plain text)</a></p>
-    <p>{review
-      ? "Open the template in any text editor. After the assessment is released, enrolled learners can use organized course text or arrange an equivalent accessible format with their facilitator."
-      : "Fill it in using any text editor, then paste your organized response into the LMS. You may instead use an equivalent accessible format and agree on a private submission route with your facilitator before submitting. No special software or additional formatting is required."}</p>
+    <p>Open the template in any text editor. {review
+      ? "When submission is available, enrolled learners can submit their organized response in the course or arrange an equivalent accessible private format with their facilitator."
+      : introduction
+        ? "Keep a private copy as you work, then open Launch Portfolio for the response box and current submission guidance."
+        : onHold
+        ? "Paste your organized response into Your course response and select Save draft. Keep a private copy while final submission is on hold."
+        : "Paste your organized response into Your course response. Select Save draft to keep working, or Submit final response when ready. A final response goes to your facilitator and cannot be edited afterward."}</p>
     <details>
       <summary>Open the portfolio outline and evidence checklist</summary>
       <ol>
@@ -95,11 +111,11 @@ export function LaunchPortfolioPreparation({ review = false }: { review?: boolea
   </section>;
 }
 
-export function LaunchPortfolioRubricReview({ onHold = true }: { onHold?: boolean }) {
+export function LaunchPortfolioRubricReview({ onHold = true, review = false }: { onHold?: boolean; review?: boolean }) {
   const bands = ["Proficient", "Developing", "Beginning", "Missing"] as const;
   return <section className="launch-model" aria-labelledby="launch-rubric-heading">
-    <p className="eyebrow">{onHold ? "Academic rubric review" : "Academic rubric"}</p>
-    <h3 id="launch-rubric-heading">{onHold ? "Proposed Launch Portfolio assessment — 60 points" : "Launch Portfolio assessment — 60 points"}</h3>
+    <p className="eyebrow">{onHold && !review ? "Academic rubric review" : "Academic rubric"}</p>
+    <h3 id="launch-rubric-heading">{onHold && !review ? "Proposed Launch Portfolio assessment — 60 points" : "Launch Portfolio assessment — 60 points"}</h3>
     <p>Four criteria, each with four performance levels from the submitted November 16 LA 4.1 academic rubric.</p>
     <p>Each criterion values honest reasoning and evidence. An authentic, documented obstacle can qualify; successful completion of the project is not required. The examples below describe the evidence reviewers should look for.</p>
     {academicLaunchPortfolioRubric.map((criterion, index) => <details key={criterion.title}>
@@ -112,6 +128,6 @@ export function LaunchPortfolioRubricReview({ onHold = true }: { onHold?: boolea
         </div>)}
       </dl>
     </details>)}
-    <p className="form-note">The academic rubric specifies 15, 10, 5, and 0 point levels. {onHold && "Final submissions and scoring require release approval."}</p>
+    <p className="form-note">The academic rubric specifies 15, 10, 5, and 0 point levels. {onHold && !review && "Final submissions and scoring require release approval."}</p>
   </section>;
 }

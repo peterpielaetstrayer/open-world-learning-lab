@@ -2,6 +2,19 @@
 
 November 27, 2026 · LDT 560 Module 6
 
+## Launch Portfolio release candidate
+
+The enrolled course reads the existing course-scoped release check and compares the live rubric before enabling final submission or scoring. Day 7 is a preparation milestone while held and a submission milestone when open. The Module 2 introduction directs learners to the Portfolio activity for its response box. Existing published reviews remain visible if a hold is restored. The public reviewer shows the same assignment and rubric in read-only mode and directs visitors to the enrolled course for current availability. It does not read enrollment or assessment state, so no database permissions or new public endpoint are needed.
+
+### Approval and release
+
+1. Freeze the verified Git SHA and record the currently assigned production deployment as the rollback target. Complete the designated learner and facilitator walkthrough. Obtain separate approvals for the application promotion, instructional SQL, and Portfolio opening.
+2. Stage that SHA under production configuration with the production aliases unassigned. Confirm both stable routes on the existing release and smoke-test the staged reviewer. Test signed-in surfaces with designated accounts only. Keep Portfolio writes held during this stage.
+3. After authorization, check the course ID, published activity count, exact prior copy, three holds and rubric. Run `reconcile_course_framing_and_module_one.sql` for Home and five Module 1 fields, and `reconcile_portfolio_instruction_copy.sql` for the Module 2 introduction and Portfolio. Confirm all eight fields and all three holds. These scripts are independent guarded transactions. If the second fails, keep the hold and reverse the first if the bundled release is abandoned.
+4. Promote the staged candidate. Verify stable course and reviewer URLs and held behavior. Obtain or confirm explicit Portfolio opening approval after the held smoke test. Run `open_portfolio_grading.sql`. It checks the exact approved two-field copy, course, RLS, active score trigger, four 15-point criteria, three restrictive policies and zero existing Portfolio finals/scores. It drops only the three temporary policies in a single transaction.
+5. Reload learner and facilitator sessions. Confirm Day 7 submit guidance, final submission, four permitted score levels (15/10/5/0), publication and learner-visible feedback. The reviewer remains read-only. Verify privacy and guards using synthetic accounts. Keep submitted evidence, scores and feedback.
+6. If Portfolio opening must be reversed, run `restore_portfolio_holds.sql` first and verify new submission/scoring are blocked. Preserve existing records and keep the current application if its only issue was the opening. For a broader rollback, reassign the prior production deployment, then undo Module 2 copy with `rollback_portfolio_instruction_copy.sql` and Home/Module 1 with `rollback_course_framing_and_module_one.sql`. Exact prior values and holds are required. A subsequent reopening after any final or score exists requires separate reconciliation and cannot use the first-opening script.
+
 ## November 30 completion candidate
 
 The production alias remains on November 27 deployment `dpl_3oWT46VyjeAepYQ2zFNctZQZYwxv`, release `e51014b7d02d9abc8fc473fbfbd0ae5327b50f3c`. Production readback found 18 published activities, ten quiz items, zero quiz attempts and zero evaluation responses. The controlled production onboarding and Direction Brief review round trip passed after the November 27 handoff. Earlier sections below preserve historical gates.

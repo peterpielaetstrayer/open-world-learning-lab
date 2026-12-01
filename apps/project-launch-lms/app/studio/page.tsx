@@ -10,7 +10,7 @@ import { ModuleEditor } from "./module-editor";
 import { LessonText } from "./lesson-text";
 import { LessonEditor } from "./lesson-editor";
 import { RubricEditor } from "./rubric-editor";
-import { academicLaunchPortfolioPointBands, compareLaunchPortfolioRubric, LaunchPortfolioPreparation, LaunchPortfolioRubricReview } from "./launch-portfolio-rubric";
+import { academicLaunchPortfolioPointBands, compareLaunchPortfolioRubric, portfolioAvailability, LaunchPortfolioPreparation, LaunchPortfolioRubricReview } from "./launch-portfolio-rubric";
 import { sortCourseActivities, activityExpectsResponse } from "./activity-order";
 import { browserSupabase } from "@/lib/supabase-browser";
 import type {
@@ -399,14 +399,13 @@ export default function StudioPage() {
                 <LessonContext modules={visibleModules} activities={orderedActivities} activity={activeActivity} criteria={criteria} portfolioOpen={portfolioOpen} />
               </header>
               {finalSubmission && !isInstructor && <div className="lesson-shared-state"><p className="eyebrow">{finalFeedback?.published_at ? "Feedback available" : "Awaiting facilitator review"}</p><p>Your final response is recorded. <a href="#submitted-learning-record">Read your submitted work and review.</a></p></div>}
-              {portfolioSubmissionOnHold && <p className="preview-banner" role="status">
-                <strong>Launch Portfolio submission on hold.</strong> {portfolioAssignmentRubric?.matchesAcademicDraft
-                  ? "The academic 60-point rubric is configured. Final submissions and scores are awaiting release approval."
-                  : "The obsolete rubric is hidden while the academic 60-point rubric is being configured."} {!isInstructor && "You may work on your response and save a draft, but final submission is unavailable."}
+              {portfolioAssignmentRubric && <p className="preview-banner" role="status">
+                <strong>{portfolioSubmissionOnHold ? "Launch Portfolio submission on hold." : "Launch Portfolio is open."}</strong>{" "}
+                {portfolioSubmissionOnHold ? portfolioAvailability.held : portfolioAvailability.open}
+                {portfolioSubmissionOnHold && !portfolioAssignmentRubric.matchesAcademicDraft && " The academic 60-point rubric is awaiting configuration."}
               </p>}
               {orderedActivities.some(activity => activity.slug === "module-one-introduction") &&
-                <ActivityPacing slug={activeActivity.slug} portfolioOnHold={portfolioSubmissionOnHold} />}
-              {activeActivity.slug === "module-two-introduction" && <LaunchPortfolioPreparation />}
+                <ActivityPacing slug={activeActivity.slug} portfolioOnHold={activeActivity.slug === "launch-portfolio" ? portfolioSubmissionOnHold : !portfolioOpen} />}
               <div className="lesson-instruction-body"><LessonText key={activeActivity.id} text={activeActivity.instructions} headingLevel={3}
                 finalized={Boolean(finalSubmission) && !isInstructor} onStructuredDirty={setStructuredDirty}
                 lessonProgress={!isInstructor ? {
@@ -423,7 +422,8 @@ export default function StudioPage() {
                   setResponse(prepared);
                   return true;
                 } : undefined} /></div>
-              {portfolioAssignmentRubric && <LaunchPortfolioPreparation />}
+              {(activeActivity.slug === "module-two-introduction" || portfolioAssignmentRubric) &&
+                <LaunchPortfolioPreparation introduction={activeActivity.slug === "module-two-introduction"} onHold={activeActivity.slug === "launch-portfolio" ? portfolioSubmissionOnHold : !portfolioOpen} />}
               {assignedCriteria.length > 0 && !portfolioAssignmentRubric && <>
               <h3>How your work will be evaluated</h3>
               <ul>{assignedCriteria.map(c => <li key={c.id}><strong>{c.title} ({c.maximum_points} points)</strong> — {c.description}</li>)}</ul></>}
@@ -510,9 +510,8 @@ export default function StudioPage() {
             <div className="studio-panel instructor-review-panel">
               <header className="review-panel-heading"><p className="eyebrow">{existingReview?.published_at ? "Published review" : "Ready for review"}</p><h3>{reviewActivity?.title ?? "Assignment review"}</h3><p className="course-small">Learner {reviewSubmission.learner_id.slice(0,8)} · submitted {new Date(reviewSubmission.submitted_at).toLocaleString()}</p></header>
               {portfolioReviewOnHold && <div className="preview-banner" role="status">
-                <strong>Launch Portfolio scoring on hold.</strong> Faculty review of the assessment contract is still pending. The academic design proposes four criteria totaling 60 points; this configured rubric totals {portfolioRubricComparison?.actualTotal ?? "unknown"} points.
-                {portfolioRubricComparison?.matchesAcademicDraft && <span> Even a matching draft rubric cannot be used for grading until the academic approval gate is closed.</span>}
-                <p>No grade can be published through this draft interface while the hold is active.</p>
+                <strong>Launch Portfolio scoring on hold.</strong> Publication is disabled while the hold is active. Previously published feedback remains visible to its learner.
+                {!portfolioRubricComparison?.matchesAcademicDraft && <p>The configured rubric does not match the academic 60-point rubric.</p>}
               </div>}
               <section className="instructor-learner-record" aria-label="Submitted learner work"><p className="eyebrow">Learner explanation</p>
               <p className="prewrap">{reviewSubmission.response_text}</p></section>
@@ -530,12 +529,12 @@ export default function StudioPage() {
                   ) : <input type="number" min="0" max={c.maximum_points} step="0.01" id={`score-${c.id}`}
                     value={pointInputs[c.id] ?? ""} onChange={e => setPointInputs(prev=>({...prev,[c.id]:e.target.value}))} />}
                   <label htmlFor={`note-${c.id}`}>Criterion feedback (optional)</label>
-                  <textarea id={`note-${c.id}`} rows={2} maxLength={4000}
+                  <textarea id={`note-${c.id}`} rows={2} maxLength={4000} disabled={portfolioReviewOnHold}
                     value={noteInputs[c.id] ?? ""} onChange={e => setNoteInputs(prev=>({...prev,[c.id]:e.target.value}))} />
                 </div>
               ))}
               <div className="instructor-summary"><label htmlFor="review-summary">{reviewCriteria.length > 0 ? "Overall feedback" : "Formative feedback"}</label>
-              <textarea id="review-summary" rows={5} maxLength={12000} value={reviewText}
+              <textarea id="review-summary" rows={5} maxLength={12000} value={reviewText} disabled={portfolioReviewOnHold}
                 onChange={e => setReviewText(e.target.value)}
                 placeholder="Explain the reasoning the learner demonstrated and identify a useful next step." /></div>
               <div className="studio-actions">

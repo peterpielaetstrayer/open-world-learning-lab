@@ -6,7 +6,7 @@ import { GAUNTLET_URL } from "./gauntlet-bridge";
 import { LessonText, getResourceUrl } from "./lesson-text";
 import type { CourseActivity, CriterionScore, LearnerSubmission, PublishedFeedback, RubricCriterion } from "@/lib/course-types";
 import { activityExpectsResponse } from "./activity-order";
-import { compareLaunchPortfolioRubric } from "./launch-portfolio-rubric";
+import { compareLaunchPortfolioRubric, portfolioAvailability, portfolioDaySeven } from "./launch-portfolio-rubric";
 
 export type CourseSection = "home" | "modules" | "assignments" | "feedback" | "resources" | "discussions" | "quiz" | "evaluation" | "manage";
 export type CourseModule = { id: string; title: string; module_number: number; is_published: boolean };
@@ -126,7 +126,7 @@ export function CourseHome({ description, modules, activities, submissions, feed
           return <article key={item.slug} className="assignment-card">
             <h4>{activity.title}{points > 0 ? ` · ${points} points` : ""}</h4>
             <p>{item.detail}</p>
-            {portfolioHeld && <p className="form-note">Preparation is available. Final submission and scoring are on hold.</p>}
+            {item.slug === "launch-portfolio" && <p className="form-note">{review ? portfolioAvailability.review : portfolioHeld ? portfolioAvailability.held : portfolioAvailability.open}</p>}
             <button type="button" className="text-button" aria-label={"Review directions and criteria: " + activity.title} onClick={() => onOpen(activity.id)}>Review directions and criteria</button>
           </article>;
         })}
@@ -161,6 +161,7 @@ function isPortfolioHeld(activity: CourseActivity, criteria: RubricCriterion[], 
 }
 
 function activityLabel(activity: CourseActivity, criteria: RubricCriterion[], portfolioOpen: boolean, review: boolean) {
+  if (review && activity.slug === "launch-portfolio") return "Read-only assessment preview";
   if (isPortfolioHeld(activity, criteria, portfolioOpen)) return "Assessment on hold";
   if (criteria.some(item => item.activity_id === activity.id)) return "Graded assignment";
   if (activity.slug === "gauntlet-practice" || activity.slug === "gauntlet-bridge") return "Optional practice";
@@ -240,9 +241,9 @@ export function CourseOutline({ modules, activities, criteria, selectedId, portf
   );
 }
 
-export function AssignmentList({ activities, criteria, submissions, feedback, scores = [], portfolioOpen = false, onOpen, showFeedback, catalog = false, draftActivityIds = [] }: {
+export function AssignmentList({ activities, criteria, submissions, feedback, scores = [], portfolioOpen = false, onOpen, showFeedback, catalog = false, draftActivityIds = [], readOnly = false }: {
   activities: CourseActivity[]; criteria: RubricCriterion[]; submissions: LearnerSubmission[];
-  feedback: PublishedFeedback[]; scores?: CriterionScore[]; portfolioOpen?: boolean; onOpen: (id: string) => void; showFeedback: boolean; catalog?: boolean; draftActivityIds?: readonly string[];
+  feedback: PublishedFeedback[]; scores?: CriterionScore[]; portfolioOpen?: boolean; onOpen: (id: string) => void; showFeedback: boolean; catalog?: boolean; draftActivityIds?: readonly string[]; readOnly?: boolean;
 }) {
   const assignments = activities.filter(activity => showFeedback
     ? activityExpectsResponse(activity, criteria)
@@ -258,7 +259,7 @@ export function AssignmentList({ activities, criteria, submissions, feedback, sc
     const total = completeScores ? matchingScores.reduce((sum, score) => sum + Number(score?.awarded_points ?? 0), 0) : null;
     const portfolio = activity.slug === "launch-portfolio";
     const rubricUnreconciled = portfolio && !compareLaunchPortfolioRubric(assignmentCriteria).matchesAcademicDraft;
-    const onHold = isPortfolioHeld(activity, assignmentCriteria, portfolioOpen);
+    const onHold = !readOnly && isPortfolioHeld(activity, assignmentCriteria, portfolioOpen);
     const hasDraft = !catalog && draftActivityIds.includes(activity.id);
     return { activity, submission, review, assignmentCriteria, maximum, matchingScores, total, onHold, rubricUnreconciled, hasDraft };
   });
@@ -289,14 +290,14 @@ export function AssignmentList({ activities, criteria, submissions, feedback, sc
                   <p className="course-small">{rubricUnreconciled ? "Graded assessment · rubric under review" : maximum > 0 ? maximum + " possible points" : "Ungraded practice"}{!activity.is_published && " · Draft activity"}</p>
                   {submission && <p className="course-small">Submitted {new Date(submission.submitted_at).toLocaleString()}</p>}
                 </div>
-                {review && !onHold && total !== null && <div className="record-score">
+                {review && !rubricUnreconciled && total !== null && <div className="record-score">
                   <strong>{total} / {maximum} points</strong>
                   <span>{Math.round(total / maximum * 100)}% · points earned</span>
                 </div>}
               </header>
               {onHold && <p className="form-note">{catalog ? "Preparation and criteria are available. Final submission and grading are not available until the assessment is approved." : "You may save a draft; final submission and grading are not available until the assessment is approved."}</p>}
               {review && !onHold && maximum > 0 && total === null && <p className="form-note">Criterion scores are not complete; a total is not available.</p>}
-              {showFeedback && review && !onHold && total !== null && <ul className="record-criteria" aria-label="Rubric scores">
+              {showFeedback && review && !rubricUnreconciled && total !== null && <ul className="record-criteria" aria-label="Rubric scores">
                 {assignmentCriteria.map((criterion, index) => {
                   const score = matchingScores[index];
                   if (!score) return null;
@@ -328,7 +329,6 @@ const moduleTargets: Readonly<Record<string, string>> = {
   "project-direction-brief": "Module 1, Day 7. Submit your brief after considering feedback on your comparison.",
   "first-move-card": "Module 2, Day 3. Share your card for facilitator feedback.",
   "first-move-revision": "Module 2, Day 5. Complete your response after facilitator feedback arrives.",
-  "launch-portfolio": "Module 2, Day 7. Submit after you have considered the feedback and documented a safe attempt or barrier.",
 };
 
 const reviewPacing: Readonly<Record<string, string>> = {
@@ -338,11 +338,11 @@ const reviewPacing: Readonly<Record<string, string>> = {
   "first-move-revision": "Module 2, Day 5. Enrolled learners complete their revision or retention note after receiving feedback.",
 };
 
-export function ActivityPacing({ slug, review = false, portfolioOnHold = false }: {
+export function ActivityPacing({ slug, review = false, portfolioOnHold = true }: {
   slug: string; review?: boolean; portfolioOnHold?: boolean;
 }) {
-  const target = slug === "launch-portfolio" && portfolioOnHold
-    ? "Module 2, Day 7 is the planned milestone. Prepare the portfolio after considering feedback and documenting a safe attempt or barrier."
+  const target = slug === "launch-portfolio" || slug === "module-two-introduction"
+    ? portfolioDaySeven[review ? "review" : portfolioOnHold ? "held" : "open"]
     : (review ? reviewPacing : moduleTargets)[slug];
   return target ? <p className="form-note"><strong>Module pacing:</strong> {target} Day 1 begins when the facilitator opens the module.{!review && " Follow any schedule your facilitator shares."}</p> : null;
 }

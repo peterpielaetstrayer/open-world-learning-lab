@@ -26,6 +26,12 @@ begin
       select 1 from public.pll_rubric_scores s join public.pll_activities a on a.id = s.activity_id
       where a.course_id = target_course and a.slug = 'launch-portfolio'
     )
+    or (select count(*) from public.pll_activities a join (values
+        ('1fd8826c-50e2-4933-9b3d-d158f36836e5'::uuid, 'launch-portfolio', '376b5ff0324b0ad905203fdc351b5fc7'),
+        ('a54fd4fb-c51b-41ca-b15b-b4ffd74061aa'::uuid, 'module-two-introduction', '09a6e3ffb5695f3c107c7dfbf0532ffa')
+      ) as expected(id, slug, copy_digest) on expected.id = a.id and expected.slug = a.slug
+      where a.course_id = target_course and a.is_published
+        and md5(convert_to(a.instructions, 'UTF8')) = expected.copy_digest) <> 2
     or (select count(*) from public.pll_activities where slug='launch-portfolio')<>1
     or (select count(*) from public.pll_activities where course_id=target_course and is_published)<>18
     or not exists (
