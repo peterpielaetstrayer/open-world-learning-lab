@@ -338,11 +338,11 @@ const reviewPacing: Readonly<Record<string, string>> = {
   "first-move-revision": "Module 2, Day 5. Enrolled learners complete their revision or retention note after receiving feedback.",
 };
 
-export function ActivityPacing({ slug, review = false, portfolioOnHold = true }: {
-  slug: string; review?: boolean; portfolioOnHold?: boolean;
+export function ActivityPacing({ slug, review = false, facilitator = false, portfolioOnHold = true }: {
+  slug: string; review?: boolean; facilitator?: boolean; portfolioOnHold?: boolean;
 }) {
   const target = slug === "launch-portfolio" || slug === "module-two-introduction"
-    ? portfolioDaySeven[review ? "review" : portfolioOnHold ? "held" : "open"]
+    ? portfolioDaySeven[review ? "review" : facilitator ? (portfolioOnHold ? "facilitatorHeld" : "facilitatorOpen") : portfolioOnHold ? "held" : "open"]
     : (review ? reviewPacing : moduleTargets)[slug];
   return target ? <p className="form-note"><strong>Module pacing:</strong> {target} Day 1 begins when the facilitator opens the module.{!review && " Follow any schedule your facilitator shares."}</p> : null;
 }

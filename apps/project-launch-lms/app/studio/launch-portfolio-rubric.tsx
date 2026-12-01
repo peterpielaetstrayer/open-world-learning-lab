@@ -79,6 +79,8 @@ export const portfolioAvailability = {
 export const portfolioDaySeven = {
   held: "Module 2, Day 7 is the preparation milestone. Prepare your portfolio after considering feedback and documenting a safe attempt or a genuine barrier.",
   open: "Submit your final Launch Portfolio by Module 2, Day 7, after considering feedback and documenting a safe attempt or a genuine barrier.",
+  facilitatorHeld: "Module 2, Day 7 is the preparation milestone. Learners prepare their portfolio after considering feedback and documenting a safe attempt or a genuine barrier.",
+  facilitatorOpen: "Learners submit the final Launch Portfolio by Module 2, Day 7, after considering feedback and documenting a safe attempt or a genuine barrier.",
   review: "Module 2, Day 7 is the Launch Portfolio milestone. Enrolled learners prepare their work after considering feedback and documenting a safe attempt or a genuine barrier. When final submission is available, they submit by Day 7.",
 };
 

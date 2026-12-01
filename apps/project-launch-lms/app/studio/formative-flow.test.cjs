@@ -1008,6 +1008,7 @@ test("approved Portfolio review publishes all four academic grades and feedback"
   fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /^Launch Portfolio/ }));
   assert.ok(screen.getByText(/Use Review submissions to score each criterion and publish feedback/));
+  assert.ok(screen.getByText(/Learners submit the final Launch Portfolio by Module 2, Day 7/));
   assert.equal(screen.queryByRole("button", { name: "Submit final response" }), null);
   fireEvent.click(screen.getByRole("button", { name: "Review submissions" }));
   fireEvent.change(screen.getByLabelText("Submission to review"), { target: { value: "portfolio-qa" } });

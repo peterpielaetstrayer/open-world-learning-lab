@@ -407,7 +407,7 @@ export default function StudioPage() {
               </p>}
               {(portfolioAssignmentRubric || activeActivity.slug === "module-two-introduction" ||
                 orderedActivities.some(activity => activity.slug === "module-one-introduction")) &&
-                <ActivityPacing slug={activeActivity.slug} portfolioOnHold={activeActivity.slug === "launch-portfolio" ? portfolioSubmissionOnHold : !portfolioOpen} />}
+                <ActivityPacing slug={activeActivity.slug} facilitator={isInstructor} portfolioOnHold={activeActivity.slug === "launch-portfolio" ? portfolioSubmissionOnHold : !portfolioOpen} />}
               <div className="lesson-instruction-body"><LessonText key={activeActivity.id} text={activeActivity.instructions} headingLevel={3}
                 finalized={Boolean(finalSubmission) && !isInstructor} onStructuredDirty={setStructuredDirty}
                 lessonProgress={!isInstructor ? {
