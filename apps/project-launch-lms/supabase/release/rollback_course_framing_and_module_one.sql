@@ -83,8 +83,8 @@ Continue to Your Starting Point. Return to this reading whenever you need suppor
 ### By the end of this module
 
 - Identify at least two interests or questions that could become a project.
-- Apply relevance, feasibility, and scope to compare two possible directions.
-- Justify a focused direction and explain a tradeoff in your Project Direction Brief.
+- Explain how relevance, feasibility, and scope apply to a supplied project example.
+- Distinguish a broad project idea from a focused direction in a supplied example.
 
 After the worked lesson, try the Gauntlet or use the included text case in Compare Two Directions. Carry a specific question from your Direction Brief into Module 2.
 

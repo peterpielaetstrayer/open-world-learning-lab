@@ -103,8 +103,19 @@ export function CourseHome({ description, modules, activities, submissions, feed
           <li>Identify possible starting points for learner-directed projects and define relevance, feasibility, scope, milestones, constraints and feedback checkpoints.</li>
           <li>Evaluate possible project directions using personal relevance, feasibility and scope, explaining a meaningful tradeoff.</li>
           <li>Formulate a personally selected project direction that is specific, manageable and supported by a reasoned rationale.</li>
-          <li>Analyze and evaluate a proposed launch plan for alignment among purpose, milestones, resources, constraints and evidence from a first test.</li>
-          <li>Develop, attempt and adjust a feasible launch plan using evidence from a safe, bounded first action and actionable feedback.</li>
+          <li>Assess a launch plan
+            <ul>
+              <li>Analyze how the purpose, milestones, resources, and constraints fit together in a proposed launch plan.</li>
+              <li>Evaluate whether the proposed first action is feasible and what the resulting evidence or documented barrier supports.</li>
+            </ul>
+          </li>
+          <li>Make and refine a launch plan
+            <ul>
+              <li>Develop a feasible launch plan for a project you choose.</li>
+              <li>Carry out a safe, bounded first action when feasible, or document a genuine barrier that prevented it.</li>
+              <li>Use facilitator feedback and available evidence to revise the plan or justify keeping it.</li>
+            </ul>
+          </li>
           <li>Explain why a personally chosen direction matters and identify a credible next step and support for continued effort.</li>
         </ol>
         <p className="course-small">For a first action that is not safe or feasible to attempt, you may document a genuine barrier, the preparation you completed, and a justified next move. Never invent an attempt to finish an assignment.</p>

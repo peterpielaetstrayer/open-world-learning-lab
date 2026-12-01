@@ -10,6 +10,24 @@ November 24, 2026. Source-level reconciliation, not a QA attestation. Scope: act
 | M2.2 apply first-action checklist to supplied scenario | three checks and Ari Studio candidate six prompts | explicit ungraded scenario checklist and card; own applied checklist in Portfolio extends CLO4/5 | new artifact synthetic regression + real role/browser acceptance |
 | M2.3 explain what evidence and feedback do/do not demonstrate | Maya model, guided checks, Ari result/barrier and checklist | scenario reasoning; revision/evidence records and Portfolio extend CLO4/5/6 | real feedback receipt, actual attempt or barrier, portfolio scoring acceptance |
 
+## December 1 outcome wording correction
+
+The November 16 proposed foundational ladder is the source for the Module 1 wording below. Module 1.1 and both assessments retain their existing expectations. The earlier submitted Blueprint is a historical record. This crosswalk records the final course wording and maps observable evidence without claiming faculty sign-off.
+
+| Outcome | Before | After |
+|---|---|---|
+| CLO 4 | Analyze and evaluate a proposed launch plan for alignment among purpose, milestones, resources, constraints and evidence from a first test. | **Assess a launch plan.** Analyze how the purpose, milestones, resources, and constraints fit together in a proposed launch plan. Evaluate whether the proposed first action is feasible and what the resulting evidence or documented barrier supports. |
+| CLO 5 | Develop, attempt and adjust a feasible launch plan using evidence from a safe, bounded first action and actionable feedback. | **Make and refine a launch plan.** Develop a feasible launch plan for a project you choose. Carry out a safe, bounded first action when feasible, or document a genuine barrier that prevented it. Use facilitator feedback and available evidence to revise the plan or justify keeping it. |
+| MLO 1.2 → CLO 2 | Apply relevance, feasibility, and scope to compare two possible directions. | Explain how relevance, feasibility, and scope apply to a supplied project example. |
+| MLO 1.3 → CLO 3 | Justify a focused direction and explain a tradeoff in your Project Direction Brief. | Distinguish a broad project idea from a focused direction in a supplied example. |
+
+- **MLO 1.2 and CLO 2.** The three-lens reading, Tessa/Jordan examples and guided comparisons model the lens explanations. The Brief independently evaluates two personally relevant directions and explains a meaningful tradeoff.
+- **MLO 1.3 and CLO 3.** The scope check and worked examples teach recognizing a focused direction. The Brief independently formulates and justifies a focused choice. The optional game and its text alternative remain practice.
+- **CLO 4.** Analyze relationships in Maya's worked plan and the learner's purpose, milestones, resources and constraints. Judge feasibility and interpret what the first move or barrier supports in the Portfolio. Analysis and judgment have distinct evidence.
+- **CLO 5.** The First Move Card and Portfolio document plan development. A safe bounded attempt requires actual observations or artifacts. A genuine barrier documents why an attempt could not happen and what preparation was completed. The feedback and revision record documents a reasoned revision or retention decision. The existing rubric, score bands and alternate pathway govern both routes.
+
+Home shares the CLO wording across learner, facilitator and reviewer. Module 1.2 and 1.3 match in the reviewer snapshot and the target of the existing six-field guarded enrolled correction. Its prior values and guards stay intact, and its inverse expects the new exact text and restores the original values. After authorized synchronization, verify the Module 1 introduction with an enrolled account. Module 2 SQL, activities, rubrics, security policies and the Portfolio opening procedure are unaffected.
+
 ## Course requirement reconciliation
 - Welcome, facilitator bio/contact, course description, six CLOs, original overview video: source present; candidate welcome/contact strengthened. Two module intros with reading, outcomes and pacing, both original narrated media and transcripts, separate conclusions: source present. Explicit formal MLO-CLO mapping awaits approved source; do not declare complete.
 - Module 1: seven activities, three 10-point Brief criteria. Earlier Nov 1 blueprint 10/7/4/0 descriptors and titles differ; final authority not recovered. Existing scoring unchanged. Candidate five published directions staged, not applied; review snapshot must remain synchronized.
