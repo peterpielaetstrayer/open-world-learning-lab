@@ -171,6 +171,7 @@ export default function StudioPage() {
   const portfolioAssignmentRubric = activeActivity?.slug === "launch-portfolio" ? compareLaunchPortfolioRubric(assignedCriteria) : null;
   const portfolioRubricComparison = reviewActivity?.slug === "launch-portfolio" ? compareLaunchPortfolioRubric(reviewCriteria) : null;
   const portfolioSubmissionOnHold = portfolioAssignmentRubric !== null && !(portfolioOpen && portfolioAssignmentRubric.matchesAcademicDraft);
+  const gradedResponse = assignedCriteria.length > 0 || portfolioAssignmentRubric !== null;
   const portfolioReviewOnHold = portfolioRubricComparison !== null && !(portfolioOpen && portfolioRubricComparison.matchesAcademicDraft);
 
   useEffect(() => {
@@ -404,7 +405,8 @@ export default function StudioPage() {
                 {portfolioSubmissionOnHold ? portfolioAvailability.held : portfolioAvailability.open}
                 {portfolioSubmissionOnHold && !portfolioAssignmentRubric.matchesAcademicDraft && " The academic 60-point rubric is awaiting configuration."}
               </p>}
-              {orderedActivities.some(activity => activity.slug === "module-one-introduction") &&
+              {(portfolioAssignmentRubric || activeActivity.slug === "module-two-introduction" ||
+                orderedActivities.some(activity => activity.slug === "module-one-introduction")) &&
                 <ActivityPacing slug={activeActivity.slug} portfolioOnHold={activeActivity.slug === "launch-portfolio" ? portfolioSubmissionOnHold : !portfolioOpen} />}
               <div className="lesson-instruction-body"><LessonText key={activeActivity.id} text={activeActivity.instructions} headingLevel={3}
                 finalized={Boolean(finalSubmission) && !isInstructor} onStructuredDirty={setStructuredDirty}
@@ -432,7 +434,7 @@ export default function StudioPage() {
               {!isInstructor && (finalSubmission ? (
                 <section id="submitted-learning-record" className="submitted-learning-record" aria-label="Your submitted work">
                   <p className="form-success">Submitted {new Date(finalSubmission.submitted_at).toLocaleString()}.</p>
-                  <h3>{assignedCriteria.length > 0 ? "Your submitted explanation" : "Your shared practice reflection"}</h3>
+                  <h3>{gradedResponse ? "Your submitted explanation" : "Your shared practice reflection"}</h3>
                   <p className="prewrap">{finalSubmission.response_text}</p>
                   {finalFeedback?.published_at ? (
                     <div className="review-output">
@@ -448,10 +450,10 @@ export default function StudioPage() {
               ) : (
                 <section className="lesson-response-workspace" aria-label="Your course response">
                   <h3>Your course response</h3>
-                  {assignedCriteria.length === 0 && <p className="form-note">{activityExpectsResponse(activeActivity, criteria)
+                  {!gradedResponse && <p className="form-note">{activityExpectsResponse(activeActivity, criteria)
                      ? "Ungraded practice. You can save a working reflection or share it for facilitator feedback. Sharing is final; you can keep revising a saved draft until then. Only share what you feel comfortable putting in your course record."
                      : "This is instructional material or guided practice; no final shared response is required. Use the next lesson when ready. You may save optional notes or share a question, but sharing creates a final course record."}</p>}
-                  <label htmlFor="learner-response">{assignedCriteria.length > 0 ? "Your project reasoning or response" : "Your practice reflection or question for feedback"}</label>
+                  <label htmlFor="learner-response">{gradedResponse ? "Your project reasoning or response" : "Your practice reflection or question for feedback"}</label>
                   <textarea id="learner-response" value={response} onChange={(e) => setResponse(e.target.value)}
                     rows={9} maxLength={20000} placeholder="Explain your choices, constraints, and what you would do next…" />
                   {unsavedResponse && <p className="form-note">Unsaved response changes. Save draft before leaving if you want to keep them.</p>}
@@ -461,7 +463,7 @@ export default function StudioPage() {
                       {busy ? "Working…" : "Save draft"}
                     </button>
                     <button disabled={busy || !response.trim() || portfolioSubmissionOnHold || structuredDirty} type="button" onClick={() => void submitFinal()} className="feedback-button">
-                      {assignedCriteria.length > 0 ? "Submit final response" : "Share with facilitator (final)"}
+                      {gradedResponse ? "Submit final response" : "Share with facilitator (final)"}
                     </button>
                   </div>
                 </section>

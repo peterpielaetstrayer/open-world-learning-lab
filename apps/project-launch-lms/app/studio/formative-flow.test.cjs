@@ -228,7 +228,7 @@ test("unreconciled Launch Portfolio cannot publish a grade through the facilitat
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Review submissions" }));
   fireEvent.change(screen.getByLabelText("Submission to review"), { target: { value: "portfolio-submission-1" } });
-  assert.match(screen.getByRole("status").textContent, /totals 30 points/);
+  assert.match(screen.getByRole("status").textContent, /does not match the academic 60-point rubric/);
   fireEvent.change(screen.getByLabelText("Overall feedback"), {
     target: { value: "The documented obstacle was authentic. Consider a safer next test." },
   });
@@ -257,7 +257,7 @@ test("a four-by-fifteen Launch Portfolio draft still requires faculty release be
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Review submissions" }));
   fireEvent.change(screen.getByLabelText("Submission to review"), { target: { value: "portfolio-submission-2" } });
-  assert.match(screen.getByRole("status").textContent, /academic approval gate/);
+  assert.match(screen.getByRole("status").textContent, /Publication is disabled while the hold is active/);
   assert.match(screen.getByRole("status").textContent, /totals 60 points/);
   fireEvent.change(screen.getByLabelText("Overall feedback"), {
     target: { value: "Good rationale and honest interpretation." },
@@ -883,7 +883,7 @@ test("held Launch Portfolio hides obsolete 30-point rubric across assignments an
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Launch Portfolio/ }));
   assert.equal(screen.queryByText("How your work will be evaluated"), null);
-  assert.match(screen.getByRole("status").textContent, /obsolete rubric is hidden/);
+  assert.match(screen.getByRole("status").textContent, /academic 60-point rubric is awaiting configuration/);
   assert.equal(screen.queryByRole("heading", { name: /Proposed Launch Portfolio assessment/ }), null);
   assert.equal(screen.getByRole("button", { name: "Submit final response" }).disabled, true);
   assert.equal(screen.getByRole("button", { name: "Save draft" }).disabled, false);
@@ -924,7 +924,8 @@ test("learner can read the configured academic rubric with final submission stil
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /^Launch Portfolio/ }));
-  assert.match(screen.getByRole("status").textContent, /academic 60-point rubric is configured/);
+  assert.match(screen.getByRole("status").textContent, /Final submission and scoring are on hold/);
+  assert.ok(screen.getByText(/Day 7 is the preparation milestone/));
   const rubric = screen.getByRole("region", { name: /Proposed Launch Portfolio assessment — 60 points/ });
   assert.equal(rubric.querySelectorAll("dt").length, 16);
   assert.equal(screen.getByRole("button", { name: "Submit final response" }).disabled, true);
@@ -977,6 +978,7 @@ test("approved rubric and backend release status enable the Portfolio learner su
   fireEvent.change(screen.getByLabelText("Your project reasoning or response"), { target: { value: "Synthetic Portfolio evidence." } });
   const rubric = screen.getByRole("region", { name: /Launch Portfolio assessment — 60 points/ });
   assert.equal(rubric.querySelectorAll("dt").length, 16);
+  assert.ok(screen.getByText(/Submit your final Launch Portfolio by Module 2, Day 7/));
   assert.equal(screen.getByRole("button", { name: "Submit final response" }).disabled, false);
   fireEvent.click(screen.getByRole("button", { name: "Submit final response" }));
   await screen.findByRole("region", { name: "Your submitted work" });
