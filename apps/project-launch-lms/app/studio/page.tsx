@@ -513,7 +513,9 @@ export default function StudioPage() {
               <header className="review-panel-heading"><p className="eyebrow">{existingReview?.published_at ? "Published review" : "Ready for review"}</p><h3>{reviewActivity?.title ?? "Assignment review"}</h3><p className="course-small">Learner {reviewSubmission.learner_id.slice(0,8)} · submitted {new Date(reviewSubmission.submitted_at).toLocaleString()}</p></header>
               {portfolioReviewOnHold && <div className="preview-banner" role="status">
                 <strong>Launch Portfolio scoring on hold.</strong> Publication is disabled while the hold is active. Previously published feedback remains visible to its learner.
-                {!portfolioRubricComparison?.matchesAcademicDraft && <p>The configured rubric does not match the academic 60-point rubric.</p>}
+                {portfolioRubricComparison?.matchesAcademicDraft
+                  ? <p>The configured rubric totals 60 points.</p>
+                  : <p>The configured rubric does not match the academic 60-point rubric.</p>}
               </div>}
               <section className="instructor-learner-record" aria-label="Submitted learner work"><p className="eyebrow">Learner explanation</p>
               <p className="prewrap">{reviewSubmission.response_text}</p></section>
