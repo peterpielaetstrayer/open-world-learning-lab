@@ -6,6 +6,7 @@ import {
   type CourseSection
 } from "@/app/studio/course-navigation";
 import { CourseMedia } from "@/app/studio/course-media";
+import { sourceAttributionGuidance } from "@/app/studio/course-participation";
 import { courseEvaluationComment, courseEvaluationStatements } from "@/app/studio/course-evaluation-instrument";
 import { LessonText } from "@/app/studio/lesson-text";
 import { LaunchPortfolioPreparation, LaunchPortfolioRubricReview, portfolioAvailability } from "@/app/studio/launch-portfolio-rubric";
@@ -165,6 +166,7 @@ export function ReviewStudio() {
             <h2 id="review-discussions-heading">Facilitated discussions</h2>
             <p>The enrolled course includes Course questions and peer exchange spaces. Their purpose is to support learner
               questions, feedback and reflection. Actual discussion posts and participant identities are private and not shown here.</p>
+            <p>{sourceAttributionGuidance}</p>
           </section>}
           {section === "quiz" && <section aria-labelledby="review-quiz-heading">
             <h2 id="review-quiz-heading">Learning assessment · Kirkpatrick Level 2</h2>

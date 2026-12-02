@@ -35,6 +35,7 @@ export function CourseHome({ description, modules, activities, submissions, feed
           {(!submittedCount || instructor) && <button type="button" className="secondary-button" onClick={onModules}>View the module map</button>}
         </div>
         <p className="course-home-lead">Bring a question you care about. Choose a direction and plan a safe first action.</p>
+        <p className="course-small">This is a fully online course.</p>
         <p className="course-small"><strong>Getting started:</strong> Follow the module pathway in order. You can return to readings and examples whenever you need them. {synthetic ? " This sample shows four activities." : review ? " Find readings and worksheets in Resources." : " Use Resources for worksheets and Discussions for course questions."}</p>
 
 
@@ -88,6 +89,12 @@ export function CourseHome({ description, modules, activities, submissions, feed
         {hasOrientation && <>
           <p><strong>Welcome to Project Launch Lab.</strong> Start with something you are curious about. I will guide you through examples and practice, but the project direction and decisions are yours. Read the module introduction first, and return to the examples whenever you need support.</p>
           <CourseMedia item="overview" review={review} />
+          <section aria-labelledby="course-technology-heading">
+            <h3 id="course-technology-heading">Technology and access</h3>
+            <p>Use an internet-connected device and an up-to-date browser with JavaScript enabled. A larger screen may help when drafting or reviewing work. No webcam or microphone is required for the online activities. Enrolled learners sign in with the email address used for their course invitation.</p>
+            <p>Save a draft before leaving a response. If a page fails to load, check your connection and try refreshing or using another current browser. If a video cannot play, use its transcript. The optional Gauntlet opens in a new tab and has a text alternative in the course.</p>
+            <p>{review ? "Enrolled learners can ask for technical help in Course questions or contact the facilitator through their invitation contact channel if they cannot sign in." : "Ask for technical help in Course questions. If you cannot sign in, contact the facilitator through the channel you used to receive your invitation."}</p>
+          </section>
           <section aria-labelledby="course-help-heading">
             <h3 id="course-help-heading">Meet your facilitator</h3>
             <p>Peter Pielaet-Strayer designed Project Launch Lab for his University of San Diego Learning Design and Technology capstone. His work focuses on helping learners explore interests, make decisions, and start projects they care about.</p>
@@ -397,9 +404,14 @@ export function CourseResources({ activities, onOpen, review = false }: { activi
         <article className="assignment-card">
           <h4>Picking Your Topic Is Research!</h4>
           <p>NC State University Libraries · An example of narrowing an idea after checking available information. The publisher provides a transcript.</p>
+          <p>Publisher license: Creative Commons Attribution-NonCommercial-ShareAlike 3.0 United States (CC BY-NC-SA 3.0 US). See the publisher page for credits and license details.</p>
           <a className="back-link" href="https://www.lib.ncsu.edu/videos/picking-your-topic-is-research" target="_blank" rel="noopener noreferrer">Video and transcript (opens in a new tab)</a>
         </article>
       </section>}
+      <section aria-labelledby="resource-rights-heading">
+        <h3 id="resource-rights-heading">Credits and permissions</h3>
+        <p>Project Launch Lab readings, worksheets, templates and instructional media are provided for course participation. Ask the facilitator about permission before adapting or redistributing them outside the course. Linked resources remain subject to their publishers&apos; terms.</p>
+      </section>
       {resources.map(({ activity, url }) => <article className="assignment-card" key={activity.id + url}>
         <h3>{activity.title}</h3>
         <a className="back-link" href={url} target="_blank" rel="noopener noreferrer">
