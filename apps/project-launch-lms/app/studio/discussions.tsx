@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { sourceAttributionGuidance } from "./course-participation";
 
 type Channel = "questions" | "peer-feedback";
 type Post = { id: string; author_id: string; parent_id: string | null; body: string; created_at: string };
@@ -75,6 +76,7 @@ export function Discussions({ supabase, courseId, identity, preview }: {
     <p>{channel === "questions"
       ? "Ask for clarification about an activity, resource, or course instruction."
       : "Share a project direction or proposed first test. In your reply, name one strength and one feasible improvement."}</p>
+    <p>{sourceAttributionGuidance}</p>
     {loading && <p role="status">Loading posts…</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {!loading && posts.length === 0 && !error && <p>No posts yet.</p>}

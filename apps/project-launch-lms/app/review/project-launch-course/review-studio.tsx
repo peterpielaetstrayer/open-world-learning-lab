@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityPacing, AssignmentList, CourseHome, CourseOutline, CourseResources,
+  ActivityPacing, LessonContext, AssignmentList, CourseHome, CourseOutline, CourseResources,
   type CourseSection
 } from "@/app/studio/course-navigation";
 import { CourseMedia } from "@/app/studio/course-media";
+import { sourceAttributionGuidance } from "@/app/studio/course-participation";
+import { courseEvaluationComment, courseEvaluationStatements } from "@/app/studio/course-evaluation-instrument";
 import { LessonText } from "@/app/studio/lesson-text";
-import { LaunchPortfolioRubricReview } from "@/app/studio/launch-portfolio-rubric";
+import { LaunchPortfolioPreparation, LaunchPortfolioRubricReview, portfolioAvailability } from "@/app/studio/launch-portfolio-rubric";
 import { sortCourseActivities } from "@/app/studio/activity-order";
 import { reviewCourseData } from "./review-course-data";
 import type { CourseActivity, RubricCriterion } from "@/lib/course-types";
@@ -17,19 +19,7 @@ const modules = reviewCourseData.modules;
 const activities: CourseActivity[] = reviewCourseData.activities;
 const criteria: RubricCriterion[] = reviewCourseData.criteria;
 const quiz = reviewCourseData.quiz;
-const survey = [
-  "The course explained what I would be able to do.",
-  "I could find the next activity without help.",
-  "The resources were readable and easy to use.",
-  "The Gauntlet helped me compare possible projects.",
-  "The Direction Brief helped me choose a focused project.",
-  "First Move Studio helped me design a useful first test.",
-  "Feedback helped me make or justify a change.",
-  "The assignment criteria made expectations clear.",
-  "I could complete the work with the resources available to me.",
-  "I can apply this approach to a project outside this course.",
-  "What would make this course better? (Optional)"
-];
+const survey = [...courseEvaluationStatements, courseEvaluationComment];
 
 const nav: { id: ReviewSection; label: string }[] = [
   { id: "home", label: "Home" },
@@ -54,32 +44,51 @@ export function ReviewStudio() {
   const portfolio = selected?.slug === "launch-portfolio";
   const selectedIndex = selected ? orderedActivities.findIndex(item => item.id === selectedId) : -1;
 
+  const focusPending = useRef(false);
+  const contentId = section === "modules" && selected ? "review-lesson-title" : "review-content";
+
+  function focusContent(id: string) {
+    const target = document.getElementById(id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: "start", behavior: "instant" });
+  }
+
+  useEffect(() => {
+    if (!focusPending.current) return;
+    focusPending.current = false;
+    focusContent(contentId);
+  }, [section, selectedId, contentId]);
+
   function openActivity(id: string) {
+    if (section === "modules" && id === selectedId) {
+      focusContent(contentId);
+      return;
+    }
+    focusPending.current = true;
     setSelectedId(id);
     setSection("modules");
-    window.scrollTo({ top: 0, behavior: "instant" });
   }
   function openSection(id: ReviewSection) {
+    if (id === section) {
+      focusContent(contentId);
+      return;
+    }
+    focusPending.current = true;
     setSection(id);
-    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   return (
     <main id="review-main" className="page-wrap studio-container faculty-review">
-      <div className="studio-top">
-        <div>
-          <p className="eyebrow">Open World Learning Lab · Faculty review</p>
-          <h1>{reviewCourseData.title}</h1>
-          <p className="course-small">Read-only view of the published Project Launch Lab instructional experience.</p>
-        </div>
-        <p className="review-status" role="status">Course review · No sign-in required</p>
-      </div>
-      <p className="preview-banner review-banner">
-        <strong>Faculty review mode.</strong> This uses the same module navigation, lesson renderer, media and interactive learning
-        components as the enrolled OWLL course. You may inspect and try guided practice, but work is not submitted, graded,
-        saved to a learner account or shared with the facilitator. Private discussions, submissions, grading, answer keys,
-        and administrative controls are excluded.
-      </p>
+      <a className="skip" href={'#' + contentId} onClick={event => {
+        event.preventDefault();
+        focusContent(contentId);
+      }}>Skip to course content</a>
+      <header className="review-masthead">
+        <p className="eyebrow">Open World Learning Lab · Faculty review</p>
+        <h1>{reviewCourseData.title}</h1>
+        <p className="review-intro">Explore the course and try guided practice. This review does not save, share or grade work.</p>
+        <p className="review-access">No sign-in required for review. <a className="back-link" href="/login">Sign in to the enrolled course</a></p>
+      </header>
       <div className="course-layout">
         <nav className="course-navigation" aria-label="Course navigation">
           {nav.map(item =>
@@ -87,30 +96,43 @@ export function ReviewStudio() {
               onClick={() => openSection(item.id)}>{item.label}</button>
           )}
         </nav>
-        <div className="course-content">
+        <div className="course-content" id="review-content" tabIndex={-1} role="region"
+          aria-label={nav.find(item => item.id === section)?.label}>
           {section === "home" && <CourseHome
             description={reviewCourseData.description} modules={modules}
             activities={orderedActivities} submissions={[]} feedback={[]}
             instructor={true} review={true} criteria={criteria}
-            onOpen={openActivity} onModules={() => openSection("modules")} />}
+            onOpen={openActivity} onModules={() => {
+              setSelectedId("");
+              openSection("modules");
+            }} />}
           {section === "modules" && <div className="module-reader">
             <CourseOutline modules={modules} activities={orderedActivities} criteria={criteria}
-              selectedId={selectedId} portfolioOpen={false} onOpen={openActivity} />
+              selectedId={selectedId} review onOpen={openActivity} />
             <section className="studio-work" aria-label="Lesson content">
               {!selected && <div className="studio-panel"><h2>Choose a lesson</h2>
                 <p>Begin with Module 1 or select any activity from the module pathway to review its instructional content.</p>
                 <button type="button" className="feedback-button" onClick={() => openActivity(orderedActivities[0].id)}>Begin Module 1</button>
               </div>}
               {selected && <div className="studio-panel">
-                <h2>{selected.title}</h2>
-                <ActivityPacing slug={selected.slug} />
-                <LessonText key={selected.id} text={selected.instructions} review={true} headingLevel={3} />
-                {selectedCriteria.length > 0 && <section aria-label="Assignment rubric">
+                <header className="lesson-reader-heading">
+                  <h2 id="review-lesson-title" tabIndex={-1}>{selected.title}</h2>
+                  <LessonContext modules={modules} activities={orderedActivities} activity={selected} criteria={criteria} review />
+                </header>
+                {portfolio && <p className="preview-banner review-hold">
+                  {portfolioAvailability.review}
+                </p>}
+                <ActivityPacing slug={selected.slug} review />
+                <div className="lesson-instruction-body">
+                  <LessonText key={selected.id} text={selected.instructions} review headingLevel={3} />
+                </div>
+                {(selected.slug === "module-two-introduction" || portfolio) && <LaunchPortfolioPreparation review />}
+                {portfolio && <LaunchPortfolioRubricReview review />}
+                {!portfolio && selectedCriteria.length > 0 && <section aria-label="Assignment rubric">
                   <h3>How your work will be evaluated</h3>
                   <ul>{selectedCriteria.map(item =>
                     <li key={item.id}><strong>{item.title} ({item.maximum_points} points)</strong> — {item.description}</li>)}
                   </ul>
-                  {portfolio && <LaunchPortfolioRubricReview onHold={true} />}
                   <p className="form-note">Scoring and submissions are unavailable in faculty review mode.</p>
                 </section>}
               </div>}
@@ -128,26 +150,23 @@ export function ReviewStudio() {
           </div>}
           {section === "assignments" && <section aria-label="Assignment and rubric review">
             <AssignmentList activities={orderedActivities} criteria={criteria} submissions={[]}
-              feedback={[]} scores={[]} portfolioOpen={false} onOpen={openActivity} showFeedback={false} />
-            <h2>Launch Portfolio · 60-point rubric</h2>
-            <p>Four criteria, each worth 15 points, with published performance descriptors. The assessment remains under its existing scoring hold.</p>
-            <LaunchPortfolioRubricReview onHold={true} />
-            <p className="form-note">Select an assignment above to see the authentic learner directions in its module.</p>
+              feedback={[]} scores={[]} onOpen={openActivity} showFeedback={false} catalog readOnly />
+            <LaunchPortfolioRubricReview review />
           </section>}
-          {section === "resources" && <section aria-labelledby="review-resources-heading">
-            <h2 id="review-resources-heading">Course resources</h2>
-            <p>Approved instructional media with captions, transcripts, and a blank working checklist.</p>
-            <CourseMedia item="overview" review={true} />
-            <CourseMedia item="direction" review={true} />
-            <CourseMedia item="firstmove" review={true} />
-            <p><a href="/review-materials/project-launch-worksheets.txt" target="_blank" rel="noopener noreferrer">
-              Open blank Project Launch worksheets and first-action checklist</a></p>
-            <CourseResources activities={orderedActivities} />
-          </section>}
+          {section === "resources" && <>
+            <CourseResources activities={orderedActivities} onOpen={openActivity} review />
+            <section aria-labelledby="review-media-heading">
+              <h3 id="review-media-heading">Course videos and transcripts</h3>
+              <CourseMedia item="overview" review />
+              <CourseMedia item="direction" review />
+              <CourseMedia item="firstmove" review />
+            </section>
+          </>}
           {section === "discussions" && <section aria-labelledby="review-discussions-heading">
             <h2 id="review-discussions-heading">Facilitated discussions</h2>
             <p>The enrolled course includes Course questions and peer exchange spaces. Their purpose is to support learner
               questions, feedback and reflection. Actual discussion posts and participant identities are private and not shown here.</p>
+            <p>{sourceAttributionGuidance}</p>
           </section>}
           {section === "quiz" && <section aria-labelledby="review-quiz-heading">
             <h2 id="review-quiz-heading">Learning assessment · Kirkpatrick Level 2</h2>
@@ -176,12 +195,9 @@ export function ReviewStudio() {
           {section === "evaluation" && <section aria-labelledby="review-evaluation-heading">
             <h2 id="review-evaluation-heading">Course evaluation · Kirkpatrick Level 1</h2>
             <p>This end-of-course survey asks learners how useful, understandable, accessible and applicable their learning experience was.
-              The first ten questions use a five-point agreement rating; the final question is optional and open-ended.</p>
+              Rate questions 1–10 from 1 (strongly disagree) to 5 (strongly agree). The final question is optional and open-ended.</p>
             <ol className="review-questions">
-              {survey.map((prompt, index) => <li key={index}>
-                <strong>{prompt}</strong>
-                <p className="course-small">{index < 10 ? "Rating: 1 = strongly disagree · 5 = strongly agree" : "Optional open-ended feedback"}</p>
-              </li>)}
+              {survey.map(prompt => <li key={prompt}><strong>{prompt}</strong></li>)}
             </ol>
             <p className="form-note">Faculty review mode does not collect responses. The actual course evaluation is available to enrolled learners.</p>
           </section>}

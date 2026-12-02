@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:lesson": "node --test app/studio/project-direction-lesson.test.cjs",
+    "test:lesson": "node --test app/studio/project-direction-lesson.test.cjs scripts/quiz-parity.test.cjs",
     "test:formative": "node --test app/studio/formative-flow.test.cjs",
     "test:a11y:synthetic": "node --test scripts/preview-accessibility.test.cjs scripts/preview-contrast.test.cjs"
   },

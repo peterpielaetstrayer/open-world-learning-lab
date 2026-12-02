@@ -3,18 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-const questions = [
-  "The course explained what I would be able to do.",
-  "I could find the next activity without help.",
-  "The resources were readable and easy to use.",
-  "The Gauntlet helped me compare possible projects.",
-  "The Direction Brief helped me choose a focused project.",
-  "First Move Studio helped me design a useful first test.",
-  "Feedback helped me make or justify a change.",
-  "The assignment criteria made expectations clear.",
-  "I could complete the work with the resources available to me.",
-  "I can apply this approach to a project outside this course.",
-];
+import { courseEvaluationComment, courseEvaluationStatements } from "./course-evaluation-instrument";
 
 type Response = { ratings: number[]; comments: string; submitted_at: string };
 
@@ -22,7 +11,7 @@ export function CourseEvaluation({ supabase, courseId, instructor, preview }: {
   supabase: SupabaseClient; courseId: string; instructor: boolean; preview: boolean;
 }) {
   const [responses, setResponses] = useState<Response[]>([]);
-  const [ratings, setRatings] = useState<number[]>(Array(questions.length).fill(0));
+  const [ratings, setRatings] = useState<number[]>(Array(courseEvaluationStatements.length).fill(0));
   const [comments, setComments] = useState("");
   const [loading, setLoading] = useState(!preview);
   const [saving, setSaving] = useState(false);
@@ -77,10 +66,10 @@ export function CourseEvaluation({ supabase, courseId, instructor, preview }: {
     {!loading && instructor && !preview && <>
       <p>{responses.length} {responses.length === 1 ? "response" : "responses"}</p>
       {responses.length > 0 && <p>Average rating for each statement, out of 5.</p>}
-      <ol>{questions.map((question, index) => <li key={question}>
+      <ol>{courseEvaluationStatements.map((question, index) => <li key={question}>
         {question} {responses.length > 0 && <strong>{(responses.reduce((total, response) => total + response.ratings[index], 0) / responses.length).toFixed(1)}</strong>}
       </li>)}</ol>
-      <p>Optional written response: What would make this course better?</p>
+      <p>Optional written response: {courseEvaluationComment}</p>
       {responses.length > 0 && <>
         {responses.filter(response => response.comments).map((response, index) =>
           <p className="prewrap" key={index}>{response.comments}</p>)}
@@ -92,7 +81,7 @@ export function CourseEvaluation({ supabase, courseId, instructor, preview }: {
         <p>Choose how much you agree with each statement. Your feedback helps the instructor improve the course.</p>
         <fieldset disabled={preview || saving || loading}>
           <legend>Rate the course</legend>
-          {questions.map((question, index) => <div key={question}>
+          {courseEvaluationStatements.map((question, index) => <div key={question}>
             <label htmlFor={`rating-${index}`}>{question}</label>
             <select id={`rating-${index}`} required value={ratings[index] || ""} onChange={event => {
               const value = Number(event.target.value);
@@ -106,7 +95,7 @@ export function CourseEvaluation({ supabase, courseId, instructor, preview }: {
               <option value="5">5 · Strongly agree</option>
             </select>
           </div>)}
-          <label htmlFor="evaluation-comments">What would make this course better? (Optional)</label>
+          <label htmlFor="evaluation-comments">{courseEvaluationComment}</label>
           <textarea id="evaluation-comments" rows={4} value={comments} maxLength={4000}
             onChange={event => setComments(event.target.value)} />
           <div className="studio-actions">

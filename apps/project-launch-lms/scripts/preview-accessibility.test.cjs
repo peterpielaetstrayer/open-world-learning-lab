@@ -43,6 +43,9 @@ const React = require("react");
 const { render, screen, fireEvent, cleanup, act } = require("@testing-library/react");
 const { ModuleOneWalkthrough } = require("../app/module-one-preview/walkthrough.tsx");
 const { ModuleTwoWalkthrough } = require("../app/module-two-preview/walkthrough.tsx");
+const { ReviewStudio } = require("../app/review/project-launch-course/review-studio.tsx");
+const { Discussions } = require("../app/studio/discussions.tsx");
+const { sourceAttributionGuidance } = require("../app/studio/course-participation.ts");
 Module._load = originalLoad;
 
 const axe = require("axe-core");
@@ -103,4 +106,49 @@ test("Module 2 keeps a learner's working plan when visiting another step and ret
   assert.equal(screen.getByRole("heading", { level: 2 }).textContent, "Feedback & revision");
   fireEvent.click(tabs[5]);
   assert.equal(screen.getByLabelText(/My project direction/).value, "Test a small herb garden sketch");
+});
+
+test("faculty reviewer Home, Resources and held Portfolio expose accessible semantics", async () => {
+  const root = render(React.createElement(ReviewStudio));
+  const audit = async (name) => {
+    const { violations } = await dom.window.axe.run(root.container, checks);
+    assert.equal(violations.length, 0, name + ": " + violations.map(item => item.id).join(", "));
+  };
+  await audit("Home");
+  assert.ok(screen.getByText("This is a fully online course."));
+  assert.ok(screen.getByRole("heading", { name: "Technology and access" }));
+  assert.ok(screen.getByText(/No webcam or microphone is required/));
+  fireEvent.click(screen.getByRole("button", { name: "Resources" }));
+  assert.equal(document.activeElement.getAttribute("aria-label"), "Resources");
+  await audit("Resources");
+  assert.ok(screen.getByRole("heading", { name: "Credits and permissions" }));
+  assert.ok(screen.getByText(/CC BY-NC-SA 3.0 US/));
+  fireEvent.click(screen.getByRole("button", { name: "Discussions" }));
+  assert.ok(screen.getByText(sourceAttributionGuidance));
+  await audit("Discussions");
+  fireEvent.click(screen.getByRole("button", { name: "Assignments" }));
+  fireEvent.click(screen.getByRole("button", { name: /Review directions and criteria.*Launch Portfolio/ }));
+  await audit("Launch Portfolio");
+});
+
+
+test("enrolled discussions provide the same source attribution guidance", async () => {
+  const query = {
+    select: () => query,
+    eq: () => query,
+    order: async () => ({ data: [], error: null }),
+  };
+  await act(async () => {
+    render(React.createElement(Discussions, {
+      supabase: { from: () => query },
+      courseId: "test-course",
+      identity: "test-member",
+      preview: false,
+    }));
+  });
+  assert.ok(screen.getByText(sourceAttributionGuidance));
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText("Forum"), { target: { value: "peer-feedback" } });
+  });
+  assert.ok(screen.getByText(sourceAttributionGuidance));
 });

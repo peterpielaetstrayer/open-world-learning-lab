@@ -3,32 +3,32 @@ const mediaItems = {
     "title": "Your Curiosity Is a Starting Point",
     "scenes": [
       [
-        "Start with a question",
-        "Have you ever had an idea and then wondered what you would actually do first?"
+        "Start with curiosity",
+        "Welcome to the Project Launch Lab right here at the Open World Learning Lab. I am so incredibly thrilled you're joining us. Let's jump right into this brand new self-directed journey of yours. So, tell me, have you ever had a truly brilliant idea, but then immediately wondered, \"Wait, what do I actually do first?\" Right? Maybe it's something totally new you want to create, a skill you're dying to learn, a deep question you want to investigate, or honestly just something in your community that could work a little better. We've all been there."
       ],
       [
-        "Find a direction you care about",
-        "Maybe you wanted to make something useful, learn a skill, investigate a question, or improve something around you. The challenge is finding a direction you care about and a first step you can really learn from."
+        "The project journey",
+        "Let's look at the project journey pathway. Now, I want to reassure you right out of the gate here. You absolutely do not need to arrive with a finished, polished idea. No way. You are simply in phase two of a much longer journey. Think of this explainer and this entire course as just your launching pad. We're here to help you develop a clear direction, piece together a solid plan, and get that vital first experience under your belt. That way, you can keep building, testing, and refining far beyond this lab."
       ],
       [
-        "Discover & Define",
-        "In Module One, compare possible projects. Does this matter to me? Could I realistically begin? Is the idea focused enough to make progress? Choose a direction and explain your reasoning in a Project Direction Brief."
+        "On-screen pathway",
+        "The diagram shows three phases. Before the Lab, start with curiosity and possibilities. During the Lab, develop a direction, make a plan, and gain first experience. Beyond the Lab, keep investigating and refining."
       ],
       [
-        "Plan & Launch",
-        "In Module Two, learn to plan a safe, manageable first move. Study an example, practice decisions, and plan an action for your own project."
+        "Module 1: Discover & Define",
+        "Discover and Define. To start narrowing down all those initial swirling possibilities into one focused path, we're going to evaluate your ideas through three really practical lenses. First up is relevance. Basically, why does this actually matter to you? Next is feasibility. What can you realistically kick off right now? And finally, scope. How do we make that very first version actually manageable instead of overwhelming? So, the absolutely crucial point here is making an intentional decision. You're not hunting for some magical perfect answer. You'll just explain the direction you chose along with a meaningful trade-off you made to get there inside a quick Project Direction Brief. Super straightforward."
       ],
       [
-        "Use evidence or explain a barrier",
-        "If you can safely attempt the action, document what you observe. If a real obstacle prevents the attempt, describe it honestly and choose a reasonable next step."
+        "Module 2: Plan & Launch",
+        "Next up, Module Two, Plan and Launch. This is where the magic happens and your chosen direction transforms into actionable reality. We're going to turn it into a workable plan. With some guided practice and direct facilitator feedback, you'll map out your milestones, resources, and everyday constraints. All of this prepares you to take a safe, highly informative first action."
       ],
       [
-        "Feedback informs your decision",
-        "You will receive feedback and make your own decisions. Your Launch Portfolio will show your purpose, your plan, your evidence, and what you learned."
+        "Evidence and the Launch Portfolio",
+        "And that leads into building your Launch Portfolio. You know, stepping out into the real world completely normalizes the authentic learning process. If you can safely attempt your first action, that is fantastic. Just record what you actually observe. But hey, if a genuine obstacle pops up and prevents it, just explain that barrier honestly. Both a safe attempt and a genuine barrier are completely valid, incredibly informative outcomes. It is all learning. Your Launch Portfolio is what brings all of this together. Think of it as a thoughtful, organized record of your purpose, your planning, your real world evidence, and any feedback you got. Plus, it includes your justified next decision. Something you can seamlessly carry right into the next stage of your project."
       ],
       [
-        "What could you try first?",
-        "You don't need special equipment, an expensive idea, or a perfect result. You need curiosity, careful thinking, and a willingness to make your next move."
+        "Make your next move",
+        "Finally, make your next move. Ultimately, you do not need expensive equipment, a flawless idea, or some guaranteed successful outcome to be here. Just start with something you truly care about and take a step you can learn from. So, what will your very first discovery be? Start with curiosity. Leave with a next move."
       ]
     ]
   },
@@ -36,24 +36,28 @@ const mediaItems = {
     "title": "Three Lenses, One Decision",
     "scenes": [
       [
-        "Start with something that matters",
-        "Jordan wants to help new students find their way around school. She compares making an illustrated guide to the whole school with testing one page about a single hard-to-find room."
+        "Jordan’s school guide",
+        "Welcome to Module One of Project Launch Lab. Let's dive straight into evaluating project directions using a fictional student, Jordan. She wants to use her awesome illustration skills to help new students navigate their way around school. So, she's facing a choice. She could design a massive comprehensive whole school guide. Or she could create just a single page focused on one really hard to find room. To figure out the best path, we're going to apply three lenses."
       ],
       [
         "Relevance",
-        "Relevance asks why the project matters. Both ideas could help new students, and Jordan enjoys making illustrations."
+        "First up is relevance. Interestingly, both directions are highly relevant here. They both help new students and they perfectly match Jordan's interests."
       ],
       [
         "Feasibility",
-        "Feasibility asks what Jordan could begin with the time and resources she has. One page can start with a sketch and feedback from a trusted adult."
+        "Next, we look at feasibility, which grounds the project in reality. It asks the tough question, what can she realistically start today given her current constraints on time, materials, and permission? Well, unlike the huge amount of coordination you'd need for an entire school map, that single page guide is highly feasible. She literally just needs a paper sketch and some quick feedback from a trusted adult to get rolling."
       ],
       [
         "Scope",
-        "Scope asks how focused the idea is. A guide to the entire school may be too big for the first attempt. One room gives Jordan a clear boundary."
+        "Our third lens is scope. This is all about focus and boundaries. Let's be honest, covering the entire school might simply be way too broad for an initial step. But narrowing her scope down to just a single room, that provides a really clear, completely manageable boundary."
       ],
       [
-        "Choose a direction and a tradeoff",
-        "Jordan chooses the smaller guide. She gives up wide coverage for now and gains a first draft she can learn from. Use these lenses when you compare your own directions."
+        "Jordan’s decision and trade-off",
+        "By applying all three lenses, Jordan thoughtfully chooses the one room guide. She is making an explicit trade-off here, postponing that wider coverage of the school to gain a first draft she can actually test and learn from right away."
+      ],
+      [
+        "Apply the lenses",
+        "Now, it's your turn to apply these lenses to your own ideas. If you compare two project directions you're considering, what would you give up for now? And what would you gain? A smaller first step is not a smaller ambition. It's just a focused, thoughtful way to launch your idea."
       ]
     ]
   },
@@ -61,24 +65,32 @@ const mediaItems = {
     "title": "An Informative First Move",
     "scenes": [
       [
-        "Start with the purpose",
-        "Maya wants to improve her school garden. Before she can redesign it, she needs permission and a spot with suitable light."
+        "Introduction",
+        "Welcome back to Project Launch Lab. Today we're diving right into how to define a truly informative first move for your project. Let's get started."
       ],
       [
-        "Put milestones in order",
-        "First ask a staff sponsor about permission. Next sketch one possible bed and note the sunlight. Then review the plan with the sponsor and decide whether to continue."
+        "Maya’s school garden",
+        "Meet Maya and her project. So Maya really wants to build a school garden, right? But she's dealing with some very real constraints. Before she goes out and makes any physical changes to the school grounds, we have to ask, what exactly can she learn without committing to a plan she doesn't even have approval for yet?"
       ],
       [
-        "Plan for a real constraint",
-        "Maya can sketch and observe without planting. If she cannot visit the site safely, she can document that barrier and ask what information the sponsor can share."
+        "Milestones and permission",
+        "Put the plan in order. To make sure she stays completely within safe boundaries, Maya logically sequences her milestones. First up, she'll ask a staff sponsor for permission. Only if she gets that green light, she'll sketch the site. And then she'll review that sketch with them to decide what her next move should actually be."
       ],
       [
-        "Describe actual evidence",
-        "A dated sketch or a short note about the sunlight could help compare locations. One observation cannot prove that a garden will thrive across a whole season."
+        "Real constraints and barriers",
+        "Next up, part three, working within real constraints. You'll notice this bounded first action doesn't actually cost a dime, nor does it require planting a single seed. If her plan gets approved, boom, she safely gathers her data. But hey, what if her access is blocked? Well, documenting that genuine barrier is actually incredibly valuable evidence for figuring out her next step."
       ],
       [
-        "Use feedback to decide",
-        "Feedback might lead Maya to choose another spot or gather more evidence. For your project, name one safe action, one useful observation, and one thing it would not prove."
+        "The limits of evidence",
+        "The limits of evidence. Here, we really need to separate our initial predictions from our actual observations. Let's say she takes a single note about afternoon sunlight. That might suggest a spot has potential, sure, but it absolutely cannot prove a garden will thrive there across an entire season. You always have to recognize the limits of your evidence."
+      ],
+      [
+        "Learn, revise, and continue",
+        "And finally, part five, learn, revise, and continue. Remember, a first move is simply a bounded opportunity to learn. It's about testing the waters safely."
+      ],
+      [
+        "Apply it to your project",
+        "So, for your own project, I want you to think about this. What is one safe, concrete first action you can take right now? What could it teach you? And just as importantly, what would it not prove? Take a moment to figure that out. And I'll see you next time."
       ]
     ]
   }
@@ -86,14 +98,17 @@ const mediaItems = {
 
 export function CourseMedia({ item, review = false }: { item: keyof typeof mediaItems; review?: boolean }) {
   const media = mediaItems[item];
-  return <section className="course-how" aria-label={media.title}>
-    <p><strong>{media.title}</strong></p>
-    <video controls playsInline preload="metadata" aria-label={media.title} style={{ width: "100%", maxWidth: "50rem" }}>
+  return <section className="course-how instructional-media" aria-label={media.title}>
+    <div className="instructional-media-heading"><p className="eyebrow">Watch or read</p><p className="instructional-media-title"><strong>{media.title}</strong></p></div>
+    {item === "overview" && <p>Notice how a question becomes a project direction, and how a first action can help you decide what to do next. Read the transcript as an alternative to watching.</p>}
+    {item === "firstmove" && <p>Notice how Maya&apos;s purpose shapes her milestones, what she can do safely, and what her intended evidence could and could not show. Read the transcript as an alternative to watching.</p>}
+    {item === "direction" && <p>Watch Jordan compare two school-guide ideas using relevance, feasibility and scope. Notice what she gains and what she postpones by choosing a smaller first version. In the interactive lesson that follows, apply the same lenses to Tessa’s drawing project. You can use the transcript instead of the video.</p>}
+    <div className="instructional-video-frame"><video controls playsInline preload="metadata" aria-label={media.title} style={{ width: "100%", maxWidth: "50rem" }}>
       <source src={`${review ? "/review-materials" : "/media"}/${item}.mp4`} type="video/mp4" />
       <track default kind="captions" src={`${review ? "/review-materials" : "/media"}/${item}.vtt`} srcLang="en" label="English" />
       Read the transcript below for the complete lesson.
-    </video>
-    <details>
+    </video></div>
+    <details className="instructional-transcript">
       <summary>Read the transcript</summary>
       {media.scenes.map(([heading, text]) => <p key={heading}><strong>{heading}.</strong> {text}</p>)}
     </details>

@@ -1,0 +1,1 @@
+export const sourceAttributionGuidance = "When sharing an external resource, name its author or organization, give its title and a link, and explain how it supports your idea. Credit quotations and images, and share a link instead of copying material unless you have permission. Keep private information out of course discussions.";

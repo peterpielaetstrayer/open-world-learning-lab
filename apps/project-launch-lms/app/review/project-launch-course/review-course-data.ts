@@ -1,8 +1,8 @@
-/* Published instructional content ONLY. Snapshot from approved course; not learner data.
+/* Instructional review snapshot only. It may include staged course revisions.
  * Public review never queries Supabase and never includes answer keys or personal records. */
 export const reviewCourseData = {
   "title": "Project Launch Lab: From Curiosity to Action",
-  "description": "Welcome to Project Launch Lab. Bring an interest or question you would like to explore. You will compare two possible directions, choose a feasible project, and learn something useful by trying a small first action.\n\n### Discover & Define\n\nOpen Discover & Define and work through the available activities in order. Use the Gauntlet to see how relevance, feasibility, and scope affect a choice. Apply the same criteria to two ideas of your own and submit your Project Direction Brief.\n\n### Plan & Launch\n\nBring your chosen direction into Plan & Launch. In First Move Studio, use Ari’s scenario to practice choosing a test and interpreting evidence. Share course questions in Discussions and read your facilitator’s comments under Feedback. Use the Launch Portfolio to document your plan, evidence, and next decision.\n\n### Finish the course\n\nTake the ten-question knowledge check. Review the feedback on your submissions and complete the course evaluation. Use Course questions in Discussions if you need help finding or completing a step.",
+  "description": "Welcome to Project Launch Lab. Bring a question or interest you want to explore. In two modules, you will compare two ideas, choose a direction and plan a small first action. Learn from what you observe, or document a genuine barrier if you cannot act safely.\n\n### Discover & Define\n\nPractice the three decision lenses in the guided lesson, then choose the optional Gauntlet or its text alternative. Apply relevance, feasibility and scope to two ideas of your own in the Project Direction Brief.\n\n### Plan & Launch\n\nBring your chosen direction and open question into First Move Studio. Follow the examples to plan a safe first action, interpret evidence and use feedback to decide what to do next. The Launch Portfolio brings this work together.\n\n### Finish the course\n\nPreview the ten-question knowledge quiz and the separate, ungraded course evaluation. Enrolled learners can use Discussions for general questions and Feedback for private facilitator comments.",
   "modules": [
     {
       "id": "39646212-c555-43d5-a403-a79e237803e4",
@@ -24,7 +24,7 @@ export const reviewCourseData = {
       "module_id": "9f62f101-6940-4084-8b32-b4e973cfd4f4",
       "title": "Act or Document a Real Barrier",
       "slug": "first-move-evidence",
-      "instructions": "# Act or Document a Real Barrier\n\nSafely attempt a bounded action if permitted, or document an authentic constraint preventing it. Describe real observations or the actual barrier, what remains uncertain and a credible next move.\n\n[[first-move-evidence]]\n\nDo not make purchases, contact strangers, publicly post or disclose personal information. A hypothetical action is not evidence that something happened.\n\n### Collect only what you need\n\nA dated observation, sketch, or brief description of a barrier can be enough. Record what it shows and one thing it cannot establish. Remove other people’s identifying details before sharing.",
+      "instructions": "Safely attempt a bounded action if permitted, or document an authentic constraint preventing it. Describe real observations or the actual barrier, what remains uncertain and a credible next move.\n\n[[first-move-evidence]]\n\nDo not make purchases, contact strangers, publicly post or disclose personal information. A hypothetical action is not evidence that something happened.\n\n### Collect only what you need\n\nA dated observation, sketch, or brief description of a barrier can be enough. Record what it shows and one thing it cannot establish. Remove other people’s identifying details before sharing.",
       "is_published": true
     },
     {
@@ -33,7 +33,7 @@ export const reviewCourseData = {
       "module_id": "39646212-c555-43d5-a403-a79e237803e4",
       "title": "Compare Two Directions",
       "slug": "direction-comparison",
-      "instructions": "# Compare Two Directions\n\nUse relevance, feasibility and scope to compare two possible projects. Explain their tradeoffs, choose a provisional direction, and identify what evidence or feedback might change your mind.\n\n### Bring one decision into your comparison\n\nIf you completed the Project Launch Gauntlet, recall one choice where a constraint changed what the learner could realistically do. You can use the practice case below if you prefer to stay in this course.\n\nDevon wants to share stories about a neighborhood park. Devon could interview strangers and publish photos immediately, or create a one-page draft from public information or original sketches and ask a trusted adult about permissions before reaching out. The draft keeps the project moving while Devon checks what permission is needed. What would Devon learn from the draft, and what would still be unknown?\n\nWith that tradeoff in mind, compare two directions of your own.\n\n[[direction-comparison]]\n\nThis practice is ungraded. Prepare your response, choose Save draft to keep working, then share with your facilitator when ready. Your shared version stays as a record of your original choice; you can explain later changes in another activity.",
+      "instructions": "Use relevance, feasibility and scope to compare two possible projects. Explain their tradeoffs, choose a provisional direction, and identify what evidence or feedback might change your mind.\n\n### Bring one decision into your comparison\n\nIf you used the Gauntlet or Devon’s text case in the previous activity, recall one constraint that changed what the learner could realistically do. You may also proceed directly to your own ideas. The optional practice insight is not a score or a required response. Compare two directions of your own.\n\n[[direction-comparison]]\n\nThis practice is ungraded. Review your comparison and copy it if you want to keep it. In the enrolled course, the version shared for feedback records the learner’s original choice.",
       "is_published": true
     },
     {
@@ -42,7 +42,7 @@ export const reviewCourseData = {
       "module_id": "9f62f101-6940-4084-8b32-b4e973cfd4f4",
       "title": "Create — First Move Card",
       "slug": "first-move-card",
-      "instructions": "# Create Your First Move Card\n\nChoose a realistic first step for your own project. Identify purpose, three ordered milestones, resources, constraints, an alternative, intended evidence, a facilitator question and remaining uncertainty.\n\n[[first-move-card]]\n\nPrepare your card and choose Save draft while you are still working. When you share it, that version is kept as your starting plan. Use the later Feedback and Revision activity to explain changes.",
+      "instructions": "Choose a realistic first step for your own project. Identify purpose, three ordered milestones, resources, constraints, an alternative, intended evidence, a facilitator question and remaining uncertainty.\n\n[[first-move-card]]\n\nReview and copy your card if you want to keep it. In the enrolled course, the card shared for feedback records the starting plan. Use the later Feedback and Revision activity to explain changes.",
       "is_published": true
     },
     {
@@ -51,7 +51,7 @@ export const reviewCourseData = {
       "module_id": "9f62f101-6940-4084-8b32-b4e973cfd4f4",
       "title": "First Move Studio",
       "slug": "first-move-studio",
-      "instructions": "Work through Ari’s three decisions. For each one, choose a response and read the feedback. Then use the same reasoning on your own project.\n\n[[first-move-studio]]\n\n### Carry the reasoning into your project\n\nPick one idea from Ari’s choices that could improve your own first move. Think about one safe action and what you might observe. Use that thinking in the next activity, Create — First Move Card, where you will draft and share your personal plan for facilitator feedback.\n\nIf you want another perspective, share a brief proposed test in the Peer feedback forum. Leave out personal information. When replying, name one strength and one feasible improvement. Keep your full plan and your facilitator’s feedback in the private course response and Feedback areas.",
+      "instructions": "Work through Ari’s three decisions. For each one, choose a response and read the feedback. Then use the same reasoning on your own project.\n\n[[first-move-studio]]\n\n### Carry the reasoning into your project\n\nPick one idea from Ari’s choices that could improve your own first move. Think about one safe action and what you might observe. Use that thinking in the next activity, Create — First Move Card, where you can draft a personal plan and see how enrolled learners prepare it for facilitator feedback.\n\nIn the enrolled course, the Peer feedback forum is an optional way to discuss a brief proposed test. Learners leave out personal information and give peers one strength and one feasible improvement. Full plans and facilitator comments stay in private course records.",
       "is_published": true
     },
     {
@@ -60,7 +60,7 @@ export const reviewCourseData = {
       "module_id": "39646212-c555-43d5-a403-a79e237803e4",
       "title": "From Curiosity to a Project Direction",
       "slug": "project-direction-lesson",
-      "instructions": "# Learn: Relevance, Feasibility and Scope\n\nFollow Tessa as she narrows an ambitious art idea. Learn the three decision lenses, try the guided choices, and read the explanatory feedback.\n\n[[direction-video]]\n\n[[project-direction-lesson]]\n\nUse Save my lesson work to retain interactive progress. This teaching lesson does not require a final shared response.",
+      "instructions": "# Learn: Relevance, Feasibility and Scope\n\nWatch Jordan use relevance, feasibility and scope to compare school-guide ideas. Then apply the same lenses in Tessa’s drawing scenario, the guided examples and your own working draft. Read the transcript if you prefer not to watch.\n\n[[direction-video]]\n\n[[project-direction-lesson]]\n\nUse My draft in the interactive lesson to copy or download a working draft before leaving.",
       "is_published": true
     },
     {
@@ -69,7 +69,7 @@ export const reviewCourseData = {
       "module_id": "9f62f101-6940-4084-8b32-b4e973cfd4f4",
       "title": "Launch Portfolio",
       "slug": "launch-portfolio",
-      "instructions": "### Launch Portfolio\n\nYour Launch Portfolio brings together your project direction, a workable plan, your first action or an authentic obstacle, the evidence you gathered, and what you learned. You are not graded on having a perfect project or guaranteed success. You are graded on how clearly you reason, use evidence, consider feedback, and justify what to do next.\n\n### Prepare your portfolio\n\n1. State the project direction you chose in Module 1 and why it matters to you or a community you care about.\n\n2. Present a launch plan with at least three ordered milestones, relevant resources, one meaningful constraint, and how you will address it.\n\n3. Describe one safe, bounded first action and the evidence that would help you judge its value. Attempt it when safe and feasible. If you cannot attempt it, document the authentic obstacle, the preparation you completed, and a realistic alternative or next opportunity.\n\n4. Provide inspectable evidence of your attempt or obstacle: for example, a brief observation log, dated draft, sketch, non-identifying photograph, or a dated account of a barrier. Respect others' privacy.\n\n5. Explain how evidence and feedback from your First Move Card informed a revision—or why retaining your original plan is reasonable. Identify a credible next step and one remaining uncertainty.\n\n6. Label the major planning components in your portfolio (purpose, milestones, resources, constraints, first action, and evidence) and include your completed first-action checklist. Explain at least one limit of what the available evidence or feedback can establish.\n\n### Submission\n\nPaste one organized portfolio into the LMS response box. Include the six labeled components above, your evidence, and your feedback-based next-step reasoning. If you want to submit an accessible document, sketch, or non-identifying photo, arrange a private submission route with your facilitator before submitting. Keep personal information and evidence out of course discussions.",
+      "instructions": "Your Launch Portfolio brings together your project direction, a workable plan, your first action or an authentic obstacle, the evidence you gathered, and what you learned. You are not graded on having a perfect project or guaranteed success. You are graded on how clearly you reason, use evidence, consider feedback, and justify what to do next.\n\n### Prepare your portfolio\n\n1. State the project direction you chose in Module 1 and why it matters to you or a community you care about.\n\n2. Present a launch plan with at least three ordered milestones, relevant resources, one meaningful constraint, and how you will address it.\n\n3. Describe one safe, bounded first action and the evidence that would help you judge its value. Attempt it when safe and feasible. If you cannot attempt it, document the authentic obstacle, the preparation you completed, and a realistic alternative or next opportunity.\n\n4. Provide inspectable evidence of your attempt or obstacle: for example, a brief observation log, dated draft, sketch, non-identifying photograph, or a dated account of a barrier. Respect others' privacy.\n\n5. Explain how evidence and feedback from your First Move Card informed a revision—or why retaining your original plan is reasonable. Identify a credible next step and one remaining uncertainty.\n\n6. Label the major planning components in your portfolio (purpose, milestones, resources, constraints, first action, and evidence) and include your completed first-action checklist. Explain at least one limit of what the available evidence or feedback can establish.\n\n### Portfolio format\n\nOrganize your response under the six labels above. Include inspectable evidence, feedback and your evidence-based next decision. Use the editable template and the 60-point rubric to check your work. Leave out identifying details and keep your portfolio out of course discussions.",
       "is_published": true
     },
     {
@@ -78,7 +78,7 @@ export const reviewCourseData = {
       "module_id": "9f62f101-6940-4084-8b32-b4e973cfd4f4",
       "title": "Learn — What Makes a First Step Feasible?",
       "slug": "first-step-mini-lesson",
-      "instructions": "# What Makes a First Step Feasible?\n\nLearn purpose, ordered milestones, resources, constraints, safe first actions and observable evidence before applying them to your project.\n\n[[first-move-video]]\n\n[[first-step-mini-lesson]]\n\nThis is instruction, not a graded assessment. Continue to Maya's worked example.",
+      "instructions": "Learn purpose, ordered milestones, resources, constraints, safe first actions and observable evidence before applying them to your project.\n\n[[first-move-video]]\n\n[[first-step-mini-lesson]]\n\nThis is instruction, not a graded assessment. Continue to Maya's worked example.",
       "is_published": true
     },
     {
@@ -96,7 +96,7 @@ export const reviewCourseData = {
       "module_id": "39646212-c555-43d5-a403-a79e237803e4",
       "title": "Module 1 Introduction — Discover & Define",
       "slug": "module-one-introduction",
-      "instructions": "# Welcome to Module 1: Discover & Define\n\nYou may have several interests and questions worth exploring. This module will help you narrow those possibilities without losing the reasons they matter to you. You will learn three lenses—relevance, feasibility and scope—then observe an example, try guided decisions, and compare two possibilities for your own project. After feedback, you'll submit a Project Direction Brief. The goal is a reasoned choice, not a perfect answer.\n\n## Assigned reading — Three Lenses, One Decision\n\nAn interest is a starting point, not yet a project plan. “I like art,” for example, can lead to many directions: learning a drawing technique, making illustrations to explain a topic, or designing a small display for a school club. Your task is not to prove that one of these is objectively the best idea. It is to make a choice you can explain.\n\n**Relevance:** Why does this direction matter to you or to a community you care about? Personal relevance can come from curiosity, usefulness, creativity, or a question you'd like to answer. A meaningful reason doesn't need to be dramatic.\n\n**Feasibility:** What would it take to begin? Consider time, supplies, permissions, information and support. A project can matter a great deal and still be difficult to start right now. That doesn't make the idea bad; it may suggest a smaller first step.\n\n**Scope:** How big is the idea? “Improve school lunches” is broad. “Ask five willing students which lunch menu information is hardest to find, without collecting sensitive personal details” is narrower and creates a specific question. Focus lets you gather evidence without claiming to solve the whole problem at once.\n\nA **tradeoff** is something you accept when choosing one option over another. Maybe an idea is personally exciting but requires materials you don't have. Another idea may be less ambitious but easier to test. A strong decision recognizes both strengths and limitations.\n\n**Try this:** Write two possible directions. For each, name one reason it matters, one constraint, and one way to narrow it. Which direction would you investigate first, and what could make you reconsider?\n\nUse this reading to revisit the three decision lenses. The interactive lesson and Gauntlet will give you practice, and the Project Direction Brief will show how you use the lenses for your own idea.\n\nContinue to Your Starting Point. Return to this reading whenever you need support.\n\n### By the end of this module\n\n- Identify at least two interests or questions that could become a project.\n- Apply relevance, feasibility, and scope to compare two possible directions.\n- Justify a focused direction and explain a tradeoff in your Project Direction Brief.\n\nAfter the worked lesson, try the Gauntlet or use the included text case in Compare Two Directions. Carry a specific question from your Direction Brief into Module 2.\n\n### Plan your week\n\nDay 1 is when your facilitator opens this module. Share Compare Two Directions for formative feedback by Day 3. Submit the Project Direction Brief by Day 7 after considering any feedback. Check Course questions in Discussions for help with timing.",
+      "instructions": "# Welcome to Module 1: Discover & Define\n\nYou may have several interests and questions worth exploring. This module will help you narrow those possibilities without losing the reasons they matter to you. You will learn three lenses—relevance, feasibility and scope—then observe an example, try guided decisions, and compare two possibilities for your own project. After feedback, you'll submit a Project Direction Brief. The goal is a reasoned choice, not a perfect answer.\n\n## Assigned reading — Three Lenses, One Decision\n\nAn interest is a starting point, not yet a project plan. “I like art,” for example, can lead to many directions: learning a drawing technique, making illustrations to explain a topic, or designing a small display for a school club. Your task is not to prove that one of these is objectively the best idea. It is to make a choice you can explain.\n\n**Relevance:** Why does this direction matter to you or to a community you care about? Personal relevance can come from curiosity, usefulness, creativity, or a question you'd like to answer. A meaningful reason doesn't need to be dramatic.\n\n**Feasibility:** What would it take to begin? Consider time, supplies, permissions, information and support. A project can matter a great deal and still be difficult to start right now. That doesn't make the idea bad; it may suggest a smaller first step.\n\n**Scope:** How big is the idea? “Improve school lunches” is broad. “Compare the information available on two existing lunch menus and identify one detail that would make them easier to understand” is narrower and creates a specific question. Focus lets you gather evidence without claiming to solve the whole problem at once.\n\nA **tradeoff** is something you accept when choosing one option over another. Maybe an idea is personally exciting but requires materials you don't have. Another idea may be less ambitious but easier to test. A strong decision recognizes both strengths and limitations.\n\n**Try this:** Write two possible directions. For each, name one reason it matters, one constraint, and one way to narrow it. Which direction would you investigate first, and what could make you reconsider?\n\nUse this reading to revisit the three decision lenses. The interactive lesson and your choice of Gauntlet or text-based practice will give you practice, and the Project Direction Brief will show how you use the lenses for your own idea.\n\nContinue to Your Starting Point. Return to this reading whenever you need support.\n\n### By the end of this module\n\n- Identify at least two interests or questions that could become a project.\n- Explain how relevance, feasibility, and scope apply to a supplied project example.\n- Distinguish a broad project idea from a focused direction in a supplied example.\n\nAfter the worked lesson, try the Gauntlet or use the included text case in Compare Two Directions. Carry a specific question from your Direction Brief into Module 2.\n\n### Plan your week\n\nIn the enrolled course, Day 1 starts when the facilitator opens the module. Learners share Compare Two Directions for formative feedback by Day 3 and submit the Project Direction Brief by Day 7 after considering any feedback. Learners can ask about timing in Course questions under Discussions.",
       "is_published": true
     },
     {
@@ -114,7 +114,7 @@ export const reviewCourseData = {
       "module_id": "9f62f101-6940-4084-8b32-b4e973cfd4f4",
       "title": "Module 2 Introduction — Plan & Launch",
       "slug": "module-two-introduction",
-      "instructions": "# Welcome to Module 2: Plan & Launch\n\nYou chose a direction. Now you'll turn it into a manageable first move. You'll learn planning concepts, study Maya's school-garden example, practice recognizing safe actions and useful evidence, and enter First Move Studio to apply the same ideas to a new situation. You'll create a First Move Card, receive feedback, and decide whether to revise or retain your plan. The Launch Portfolio will show what you tried—or the honest barrier you encountered—and the next decision you can justify.\n\n## Assigned reading — An Informative First Move\n\nA first action does not need to complete a project. Its job is to help you learn something useful while staying safe and realistic.\n\nBegin with your **purpose**: what are you trying to improve, create or understand? Next, identify **milestones**—at least three ordered stages that take you from preparation toward a possible outcome. A milestone tells you what progress could look like, not what must happen no matter what.\n\nThen list **resources** and **constraints**. Resources might include time, information, a workspace or permission from a responsible adult. Constraints are things that may limit your action: a busy schedule, unavailable materials, privacy concerns or school rules. A thoughtful plan includes what you would do if a constraint matters.\n\nChoose one **bounded action**. It should be small enough to do safely and informative enough to help you decide what comes next. For a school garden, the bounded action may be to ask a staff sponsor what permission is needed and sketch a possible single bed, not to start digging without permission.\n\nFinally, distinguish **prediction** from **evidence**. “I think students will like my idea” is a prediction. “Three people I asked could explain the draft clearly” is an observation, though the observation still cannot prove that everyone will like it. Be specific about what you actually learned and what remains uncertain.\n\nWhen feedback arrives, you do not have to agree automatically. Consider the comment, ask whether evidence supports it, and either revise your decision or explain why you are keeping it.\n\n**Try this:** For a project you care about, write one safe first action, one thing that could stop it, one possible observation and one thing that observation would **not** prove.\n\nRead this before Maya's worked example and the guided checks. Your actions must be safe, bounded and honest.\n\n### By the end of this module\n\n- Analyze how a purpose, ordered milestones, and constraints shape a plan.\n- Develop and revise a safe first move using facilitator feedback and actual evidence or an honest account of a barrier.\n- Explain what you learned, what remains uncertain, and one justified next move in your Launch Portfolio.\n\nFollow the module in order. Share the First Move Card with your facilitator. Return for the feedback before completing Respond to Feedback and acting on your plan.\n\n### Plan your week\n\nDay 1 is when your facilitator opens this module. Share your First Move Card by Day 3. Review the facilitator’s feedback and complete your revision or retention note by Day 5. Submit your Launch Portfolio by Day 7 after documenting a safe attempt or a genuine barrier. If feedback is late, save your draft and ask the facilitator how to proceed.",
+      "instructions": "# Welcome to Module 2: Plan & Launch\n\nYou chose a direction. Now you'll turn it into a manageable first move. You'll learn planning concepts, study Maya's school-garden example, practice recognizing safe actions and useful evidence, and enter First Move Studio to apply the same ideas to a new situation. You'll create a First Move Card, receive feedback, and decide whether to revise or retain your plan. The Launch Portfolio will show what you tried—or the honest barrier you encountered—and the next decision you can justify.\n\n## Assigned reading — An Informative First Move\n\nA first action does not need to complete a project. Its job is to help you learn something useful while staying safe and realistic.\n\nBegin with your **purpose**: what are you trying to improve, create or understand? Next, identify **milestones**—at least three ordered stages that take you from preparation toward a possible outcome. A milestone tells you what progress could look like, not what must happen no matter what.\n\nThen list **resources** and **constraints**. Resources might include time, information, a workspace or permission from a responsible adult. Constraints are things that may limit your action: a busy schedule, unavailable materials, privacy concerns or school rules. A thoughtful plan includes what you would do if a constraint matters.\n\nChoose one **bounded action**. It should be small enough to do safely and informative enough to help you decide what comes next. For a school garden, the bounded action may be to ask a staff sponsor what permission is needed and sketch a possible single bed, not to start digging without permission.\n\nFinally, distinguish **prediction** from **evidence**. “I think students will like my idea” is a prediction. “Three people I asked could explain the draft clearly” is an observation, though the observation still cannot prove that everyone will like it. Be specific about what you actually learned and what remains uncertain.\n\nWhen feedback arrives, you do not have to agree automatically. Consider the comment, ask whether evidence supports it, and either revise your decision or explain why you are keeping it.\n\n**Try this:** For a project you care about, write one safe first action, one thing that could stop it, one possible observation and one thing that observation would **not** prove.\n\nRead this before Maya's worked example and the guided checks. Your actions must be safe, bounded and honest.\n\n### By the end of this module\n\n- Analyze how a purpose, ordered milestones, and constraints shape a plan.\n- Develop and revise a safe first move using facilitator feedback and actual evidence or an honest account of a barrier.\n- Explain what you learned, what remains uncertain, and one justified next move in your Launch Portfolio.\n\nFollow the module in order. In the enrolled course, facilitator feedback on the First Move Card informs the revision or retention decision before acting.\n\n### Plan your week\n\nDay 1 begins when the facilitator opens Module 2. The First Move Card milestone is Day 3. The feedback-based revision or retention note is due by Day 5. If feedback is pending, keep a draft and ask the facilitator how to proceed. Use the Portfolio pacing guidance here for the Day 7 milestone.",
       "is_published": true
     },
     {
@@ -141,7 +141,7 @@ export const reviewCourseData = {
       "module_id": "39646212-c555-43d5-a403-a79e237803e4",
       "title": "Practice choosing a direction",
       "slug": "gauntlet-practice",
-      "instructions": "### Practice choosing a project direction\n\nIn this module, identify interests or questions you care about, evaluate two project ideas, and choose a focused direction. The Gauntlet lets you practice with other learners' situations before applying the criteria to your own project.\n\n### Before you play\n\nMeaning asks why a project matters. Doability asks whether the learner can pursue it with the resources and time available. Focus asks whether its scope is clear enough to begin.\n\nWatch for one choice that sounds promising but runs into a constraint. Think about what you would change to make the next step more useful.\n\n### Choose the game or text case\n\nIf the game works for you, open it in a new tab, try a case, read the explanatory feedback, and return here. If you prefer text or cannot use the game, go to Compare Two Directions and use Devon’s park case. Either route prepares you for the same comparison.\n\nhttps://project-launch-gauntlet.vercel.app/\n\n### Carry one idea forward\n\nNotice one constraint or tradeoff that changed the decision. You can jot it down here or keep it in your own notes. Complete your personal comparison in Compare Two Directions.",
+      "instructions": "Choose the optional game or the text example. Both routes let you consider a project choice, explore a tradeoff and prepare for your personal comparison. No game score is required.\n\n[[gauntlet-bridge]]\n\nContinue to Compare Two Directions to use the three lenses with your own project ideas. Keep a practice insight in your notes if useful.",
       "is_published": true
     },
     {
@@ -150,7 +150,7 @@ export const reviewCourseData = {
       "module_id": "39646212-c555-43d5-a403-a79e237803e4",
       "title": "Project Direction Brief",
       "slug": "project-direction-brief",
-      "instructions": "### Choose a project direction\n\nCompare two ideas connected to an interest or question you care about. Explain why each matters to you, what you can do with the time and resources available, and how you would narrow its scope.\n\n### Submit your brief\n\n1. Name the interest and describe both possible projects.\n2. Compare the two using personal relevance, feasibility, and scope.\n3. State the direction you chose and one tradeoff you accepted. If you received feedback, say what you used or why you set it aside. If feedback is still pending, name what you would ask the facilitator to review.\n4. Name one question you still need to answer. Bring that question into Plan & Launch.\n\nWrite your response in the submission box. Use the rubric below to check your reasoning before submitting.",
+      "instructions": "### Choose a project direction\n\nCompare two ideas connected to an interest or question you care about. Explain why each matters to you, what you can do with the time and resources available, and how you would narrow its scope.\n\n### Before you begin\n\nReturn to the Module 1 pacing guide and your Compare Two Directions notes. Check how much time you have before Day 7 and how much time you could realistically spend on your project. Identify the materials, information, workspace, permissions and trusted support you can actually access. If unsure, ask your facilitator or a trusted adult. Name a constraint or smaller alternative rather than assuming resources are available.\n\n### Prepare your brief\n\n1. Name the interest and describe both possible projects.\n2. Compare the two using personal relevance, feasibility, and scope.\n3. State the direction you chose and one tradeoff you accepted. If you received feedback, say what you used or why you set it aside. If feedback is still pending, name what you would ask the facilitator to review.\n4. Name one question you still need to answer. Bring that question into Plan & Launch.\n\nEnrolled learners submit one written brief in the course response box by Module 1, Day 7. Use the four numbered directions above as headings or clearly labeled sections; short paragraphs or organized bullets are fine. No special formatting, purchase, public posting or actual first attempt is required in Module 1. Consider safety and permission when describing what is realistic. Use the rubric below to check your reasoning. The enrolled course provides a private draft and submission area. If feedback is pending, follow step 3 rather than inventing comments.",
       "is_published": true
     },
     {
@@ -159,7 +159,7 @@ export const reviewCourseData = {
       "module_id": "9f62f101-6940-4084-8b32-b4e973cfd4f4",
       "title": "Respond — Feedback and Revision",
       "slug": "first-move-revision",
-      "instructions": "# Respond to Feedback\n\nAfter actually receiving facilitator feedback, revise a decision or explain why you are keeping the plan. If feedback is pending, keep an incomplete draft and do not invent a response.\n\n[[first-move-revision]]\n\nThis separate record preserves your original First Move Card.\n\n### Find and use your feedback\n\nOpen Feedback from the course navigation, or return to Create — First Move Card to read the facilitator’s published comments. Identify one specific comment and say how it affected your decision. If the feedback is still pending, save a draft and use a course question to request help.",
+      "instructions": "After actually receiving facilitator feedback, revise a decision or explain why you are keeping the plan. If feedback is pending, keep an incomplete draft and do not invent a response.\n\n[[first-move-revision]]\n\nThis separate record preserves your original First Move Card.\n\n### Find and use your feedback\n\nIn the enrolled course, facilitator comments appear in Feedback and alongside the original First Move Card. When feedback arrives, identify one specific comment and explain how it affected the decision. If feedback is pending, record the question you still need answered.",
       "is_published": true
     },
     {
@@ -168,7 +168,7 @@ export const reviewCourseData = {
       "module_id": "9f62f101-6940-4084-8b32-b4e973cfd4f4",
       "title": "Your Next Move — Confidence, Evidence & Commitment",
       "slug": "your-next-move-reflection",
-      "instructions": "# Your Next Move\n\nReflect on how ready and willing you feel to make project decisions again. Your ratings describe how you feel now, not what you have already done. This activity is ungraded.\n\n[[level-two-exit-check]]\n\nPrepare your response, then choose Save draft or Share with your facilitator. This is separate from the ten-question knowledge quiz and the course-experience survey.\n\n### Keep a useful next step\n\nWrite a step you could take in the next week or identify the support you would need first. This reflection is ungraded. It captures your own confidence and intentions alongside the quiz and applied project work.",
+      "instructions": "Reflect on how ready and willing you feel to make project decisions again. Your ratings describe how you feel now, not what you have already done. This activity is ungraded.\n\n[[level-two-exit-check]]\n\nReview the reflection and copy it if you want to keep it. This is separate from the ten-question knowledge quiz and the course-experience survey.\n\n### Keep a useful next step\n\nWrite a step you could take in the next week or identify the support you would need first. This reflection is ungraded. It captures your own confidence and intentions alongside the quiz and applied project work.",
       "is_published": true
     },
     {
@@ -177,7 +177,7 @@ export const reviewCourseData = {
       "module_id": "39646212-c555-43d5-a403-a79e237803e4",
       "title": "Your Starting Point",
       "slug": "entry-diagnostic",
-      "instructions": "# Your Starting Point\n\nBefore choosing a project, name two interests or questions, think about your past experience and notice your current confidence. This is ungraded.\n\n[[entry-diagnostic]]\n\nRead the feedback. If you want to save a course response, first prepare it and then explicitly Save draft. Share it only when ready.",
+      "instructions": "Before choosing a project, name two interests or questions, think about your past experience and notice your current confidence. This is ungraded.\n\n[[entry-diagnostic]]\n\nRead the practice feedback and copy your reflection if you want to keep it.",
       "is_published": true
     }
   ],
@@ -251,90 +251,90 @@ export const reviewCourseData = {
       "position": 1,
       "prompt": "Ari has 20 minutes and wants to know whether they can enter on beat one. Which first action fits that question?",
       "options": [
-        "Record the entire tutorial series",
-        "Record and play back just the count-in and first beat",
-        "Ask whether the track sounds professional"
+        "Record a short section from the middle of the track and listen for steady timing.",
+        "Record and play back just the count-in and first beat.",
+        "Read through the timing guide and mark where the first beat should fall."
       ]
     },
     {
       "position": 2,
       "prompt": "What does personal relevance help you decide?",
       "options": [
-        "Whether the direction matters enough to pursue",
-        "Whether you already have all the resources",
-        "Whether the project fits on one page"
+        "Whether the direction connects to an interest or question that matters to you.",
+        "Whether you can start with the time and materials you have.",
+        "Whether the first version has a clear audience and boundary."
       ]
     },
     {
       "position": 3,
       "prompt": "Which is the clearest example of narrowing scope?",
       "options": [
-        "Try every kind of rhythm tutorial",
-        "Create one short track for a beginner learning to enter on beat one",
-        "Buy equipment before defining the project"
+        "Make a collection of short rhythm tracks covering several skills for beginners.",
+        "Create one short track for a beginner learning to enter on beat one.",
+        "Keep the original tutorial plan but reduce the recording time."
       ]
     },
     {
       "position": 4,
       "prompt": "Which question most directly checks feasibility?",
       "options": [
-        "Will it impress other people?",
+        "What question about the project matters most to me?",
         "What resources, time, and support do I actually have?",
-        "Can I make the goal bigger?"
+        "What audience and deliverable will define the first version?"
       ]
     },
     {
       "position": 5,
       "prompt": "A peer says your test is too broad. What is the most useful response?",
       "options": [
-        "Ask what part of the test could answer your immediate question",
-        "Remove the feedback from your plan",
-        "Complete the whole project before testing"
+        "Ask which smaller part of the test could answer your immediate question.",
+        "Keep the test as planned and ask for general feedback afterward.",
+        "Shorten the test duration while keeping every original objective."
       ]
     },
     {
       "position": 6,
       "prompt": "Ari misses beat one in two playbacks. What can they conclude?",
       "options": [
-        "The guide will fail for all beginners",
-        "The cue needs revision in the current test setup",
-        "The whole project should be abandoned"
+        "The cue is difficult for beginners in general.",
+        "The result suggests revisiting the cue in this test setup.",
+        "The result shows that a slower tempo will solve the problem."
       ]
     },
     {
       "position": 7,
       "prompt": "Noise makes your recording unusable. What should your evidence record include?",
       "options": [
-        "A successful result you expected to see",
-        "Only the date of the test",
-        "What you tried, what blocked the observation, and what you will do next"
+        "The original plan and the result you predicted before recording.",
+        "The recording date and a description of the equipment used.",
+        "What you tried, what blocked the observation, and what you will do next."
       ]
     },
     {
       "position": 8,
       "prompt": "Which evidence would best show whether a revised cue helped Ari?",
       "options": [
-        "The size of the audio file",
-        "A repeat of the same playback check after changing the cue",
-        "A list of favorite songs"
+        "A comparison of the two cues based on how polished they sound.",
+        "A repeat of the same playback check after changing the cue.",
+        "A recording using the revised cue and a different tempo."
       ]
     },
     {
       "position": 9,
-      "prompt": "What belongs in a Project Direction Brief?",
+      "prompt": "Which response best demonstrates the purpose of a Project Direction Brief?",
       "options": [
-        "A choice between ideas and the tradeoff behind it",
-        "A completed final project",
-        "A score with no explanation"
+        "A choice between ideas and the tradeoff behind it.",
+        "A detailed schedule for carrying out a direction already chosen.",
+        "A report of observations from testing a first action."
       ]
     },
     {
       "position": 10,
       "prompt": "Which Launch Portfolio response makes the strongest case for a next move?",
       "options": [
-        "I will keep going because I like the idea",
-        "My peer suggested a change, so I copied it",
-        "I observed this result, considered this feedback, and chose this next step for this reason"
+        "My direction matters to me, so I will continue with the current plan.",
+        "My peer suggested a change, so I will try that change next.",
+        "My observation and feedback support this next step, for these reasons."
       ]
     }
   ]

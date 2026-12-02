@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { browserSupabase } from "@/lib/supabase-browser";
+import { PrivateDraftReceipt } from "./private-draft-receipt";
 
 const stages = [
   { name: "Start with curiosity", short: "Notice" },
@@ -41,9 +42,9 @@ const lenses = [
 ] as const;
 
 const directionChecks = [
-  { label: "Meaning", question: "Can I explain why this direction interests me or helps someone?" },
-  { label: "Reality", question: "Can I identify a first attempt using time and resources I actually have?" },
-  { label: "Focus", question: "Can I describe a version small enough to try and learn from?" },
+  { label: "Meaning (relevance)", question: "Can I explain why this direction interests me or helps someone?" },
+  { label: "Reality (feasibility)", question: "Can I identify a first attempt using time and resources I actually have?" },
+  { label: "Focus (scope)", question: "Can I describe a version small enough to try and learn from?" },
   { label: "Learning potential", question: "Is there something useful I could find out by trying it?" },
 ] as const;
 
@@ -363,7 +364,7 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
       <div className="direction-intro">
         <p className="direction-kicker">Project Launch Lab · Module 1</p>
         <h3 id={`${id}-lesson-heading`}>Find a project direction</h3>
-        <p>Turn something you are curious about into a direction you can actually explore.</p>
+        <p>Turn something you are curious about into a direction you can actually explore. The preceding video models Jordan’s school-guide decision; here you will practice with Tessa’s drawing project and other examples before applying the lenses to your own ideas.</p>
         <p className="direction-save-note"><strong>Interactive draft:</strong> {progress
           ? "Your work is private to your learner account. Select Save my lesson work before leaving or changing devices; changes are not autosaved. This is not a graded submission. You can also export your draft in Part 9."
           : "Your answers stay on this page for this session, but are not yet saved to your account. Download or copy your Project Direction Draft in Part 9 before leaving."}</p>
@@ -420,6 +421,13 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
             <div className="direction-lens-grid">
               {lenses.map((lens, index) => (
                 <article className="direction-lens" key={lens.name}>
+                  <div className="lens-visual" data-lens={index} aria-hidden="true">
+                    <svg viewBox="0 0 112 56" focusable="false">
+                      {index === 0 ? <><circle cx="56" cy="28" r="19" /><path d="M56 14v28M42 28h28" /><circle cx="56" cy="28" r="5" className="lens-accent" /></>
+                        : index === 1 ? <><path d="M20 41h22V31h22V21h28" /><circle cx="20" cy="41" r="4" /><circle cx="92" cy="21" r="5" className="lens-accent" /></>
+                        : <><rect x="26" y="8" width="60" height="40" rx="2" strokeDasharray="3 3" /><rect x="44" y="18" width="24" height="20" rx="2" className="lens-accent" /></>}
+                    </svg>
+                  </div>
                   <p className="direction-lens-index">Lens {index + 1}</p>
                   <h4>{lens.name}</h4>
                   <p><strong>{lens.question}</strong></p>
@@ -429,6 +437,7 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
                 </article>
               ))}
             </div>
+            <div className="concept-synthesis"><span className="eyebrow">Use them together</span><p><strong>Meaning + realistic conditions + a focused first version.</strong> Look for a direction you can explain and explore, then revisit your choice as you learn.</p></div>
             <p className="direction-footnote">These lenses help you ask better questions; they are not a formula for guaranteeing success. You may revisit them as your project changes.</p>
           </div>
         )}
@@ -452,13 +461,24 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
             </fieldset>
             <p className="direction-small" aria-live="polite">{consideredCount} of {directionChecks.length} questions considered. You can continue at any point.</p>
             <div className="direction-insight"><strong>A useful first direction is revisable.</strong> If an idea feels too big, try describing a smaller first attempt. If you are unsure why it matters, return to what sparked your curiosity.</div>
+            <details className="direction-help">
+              <summary>Optional example: how a research topic changes</summary>
+              <p>NC State University Libraries illustrates how a learner checks available sources and adjusts an initial research idea. The publisher page includes a written transcript; you do not need to watch the video.</p>
+              <p><a className="back-link" href="https://www.lib.ncsu.edu/videos/picking-your-topic-is-research" target="_blank" rel="noopener noreferrer">Picking Your Topic Is Research! — video and transcript (opens in a new tab)</a></p>
+              <p>Notice what makes an idea too broad or too narrow. For your own project, think of one way to check whether your first direction is realistic. Your project does not have to be a research paper.</p>
+            </details>
           </div>
         )}
 
         {stage === 3 && (
           <div aria-labelledby={`${id}-stage-heading`}>
             <h3 id={`${id}-stage-heading`} tabIndex={-1} ref={heading}>What should Tessa try first?</h3>
-            <p className="direction-lead">Tessa enjoys drawing and wants to help other students who say they “cannot draw.” She has paper, pencils, and a few free afternoons. She has not arranged recording equipment, schoolwide access, or special permissions.</p>
+            <p className="direction-lead">Tessa enjoys drawing and wants to help other students who say they “cannot draw.” Consider her current circumstances before choosing.</p>
+            <dl className="scenario-facts" aria-label="Tessa's current situation">
+              <div><dt>Purpose</dt><dd>Help students feel able to begin drawing.</dd></div>
+              <div><dt>Available</dt><dd>Paper, pencils and a few afternoons.</dd></div>
+              <div><dt>Not arranged</dt><dd>Equipment, schoolwide access and permissions.</dd></div>
+            </dl>
             <p>Each direction has an appealing part. Which is the strongest <em>first move</em> given what Tessa knows right now?</p>
             <fieldset className="direction-choice-fieldset">
               <legend>Choose one direction</legend>
@@ -485,10 +505,10 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
                 <p>{options[chosen].feedback}</p>
                 <p><strong>Keep thinking:</strong> Tessa will need evidence from trying a guide with a beginner before claiming it helps. A first decision is a testable direction, not a finished answer.</p>
                 <ul>
-                  <li><strong>Meaning:</strong> Making drawing easier for beginners matters to Tessa.</li>
-                  <li><strong>Reality:</strong> She can begin with the paper and pencils she has.</li>
-                  <li><strong>Focus:</strong> A single guide is narrower than a schoolwide campaign.</li>
-                  <li><strong>Learning:</strong> A voluntary clarity check could reveal what she needs to revise.</li>
+                  <li><strong>Relevance (meaning):</strong> Making drawing easier for beginners matters to Tessa.</li>
+                  <li><strong>Feasibility (reality):</strong> She can begin with the paper and pencils she has.</li>
+                  <li><strong>Scope (focus):</strong> A single guide is narrower than a schoolwide campaign.</li>
+                  <li><strong>Learning:</strong> A private clarity check, with appropriate permission and a willing participant, could reveal what she needs to revise.</li>
                 </ul>
                 <button type="button" className="direction-link-button" onClick={() => { setChosen(null); setFeedbackVisible(false); }}>
                   Reconsider the options
@@ -665,6 +685,12 @@ export function ProjectDirectionLesson({ progress, onPrepareResponse }: {
           </details>
         )}
 
+        {progress && <div className="private-draft-actions">
+          <button type="button" className="secondary-button" disabled={progressState !== "ready" || !needsSave} onClick={() => void saveLessonProgress()}>
+            {progressState === "saving" ? "Saving…" : "Save my lesson work here"}
+          </button>
+          <PrivateDraftReceipt draft={{ status: progressState, dirty: needsSave, savedOnce: Boolean(progressId), error: progressError }} />
+        </div>}
         <div className="direction-controls">
           <button type="button" className="direction-back" onClick={() => navigate(stage - 1)} disabled={stage === 0}>Previous</button>
           {stage < stages.length - 1 ? (

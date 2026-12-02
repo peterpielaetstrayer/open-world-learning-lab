@@ -61,7 +61,12 @@ const stubSupabase = {
       return { error: null };
     }
     if (name === "pll_publish_review") {
-      db.pll_feedback.push({ id: "feedback-1", submission_id: values.p_submission_id, summary: values.p_summary, published_at: "2026-11-18T12:00:00Z" });
+      const submission = db.pll_submissions.find(row => row.id === values.p_submission_id);
+      db.pll_feedback.push({ id: "feedback-1", course_id: submission.course_id, submission_id: submission.id, summary: values.p_summary, published_at: "2026-11-18T12:00:00Z" });
+      values.p_scores.forEach((score, index) => db.pll_rubric_scores.push({
+        id: "score-" + index, course_id: submission.course_id, submission_id: submission.id,
+        criterion_id: score.criterion_id, awarded_points: score.points, criterion_note: score.note,
+      }));
       return { error: null };
     }
     return { error: new Error("Unexpected RPC") };
@@ -83,6 +88,7 @@ const { render, screen, within, fireEvent, waitFor, cleanup } = require("@testin
 const StudioPage = require("./page.tsx").default;
 const { ProjectDirectionLesson } = require("./project-direction-lesson.tsx");
 const { SyntheticStudio } = require("../studio-preview/synthetic-studio.tsx");
+const { ReviewStudio } = require("../review/project-launch-course/review-studio.tsx");
 const { ModuleOneWalkthrough } = require("../module-one-preview/walkthrough.tsx");
 const { ModuleTwoWalkthrough } = require("../module-two-preview/walkthrough.tsx");
 const { FirstMoveEvidence } = require("./first-move-evidence.tsx");
@@ -222,7 +228,7 @@ test("unreconciled Launch Portfolio cannot publish a grade through the facilitat
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Review submissions" }));
   fireEvent.change(screen.getByLabelText("Submission to review"), { target: { value: "portfolio-submission-1" } });
-  assert.match(screen.getByRole("status").textContent, /totals 30 points/);
+  assert.match(screen.getByRole("status").textContent, /does not match the academic 60-point rubric/);
   fireEvent.change(screen.getByLabelText("Overall feedback"), {
     target: { value: "The documented obstacle was authentic. Consider a safer next test." },
   });
@@ -251,7 +257,7 @@ test("a four-by-fifteen Launch Portfolio draft still requires faculty release be
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Review submissions" }));
   fireEvent.change(screen.getByLabelText("Submission to review"), { target: { value: "portfolio-submission-2" } });
-  assert.match(screen.getByRole("status").textContent, /academic approval gate/);
+  assert.match(screen.getByRole("status").textContent, /Publication is disabled while the hold is active/);
   assert.match(screen.getByRole("status").textContent, /totals 60 points/);
   fireEvent.change(screen.getByLabelText("Overall feedback"), {
     target: { value: "Good rationale and honest interpretation." },
@@ -297,7 +303,7 @@ test("unknown saved lesson format is not silently overwritten", async () => {
 test("learner dashboard shows the course journey, safe choices and honest progress", async () => {
   resetData();
   render(React.createElement(StudioPage));
-  const heading = await screen.findByRole("heading", { name: /Start with curiosity/ });
+  const heading = await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   assert.ok(heading);
   const outcomes = screen.getByRole("heading", { name: "What you will learn" }).closest("section");
   assert.ok(outcomes, "Original course outcomes are visible on the actual course home");
@@ -307,9 +313,9 @@ test("learner dashboard shows the course journey, safe choices and honest progre
   assert.match(outcomes.textContent, /document a genuine barrier/);
   assert.match(screen.getByText(/These counts track shared responses and feedback/).textContent, /not mastery/);
   assert.ok(screen.getByText(/You do not need to buy anything/));
-  assert.ok(screen.getByRole("button", { name: "Begin exploring" }));
+  assert.ok(screen.getByRole("button", { name: "Begin Module 1" }));
   assert.ok(screen.getByRole("heading", { name: "Discover & Define" }));
-  fireEvent.click(screen.getByRole("button", { name: "Begin exploring" }));
+  fireEvent.click(screen.getByRole("button", { name: "Begin Module 1" }));
   assert.ok(screen.getByText("Compare two options."));
 });
 
@@ -318,7 +324,7 @@ test("ungraded responses and published feedback are discoverable in Feedback", a
   db.pll_submissions.push({ id: "response-1", activity_id: "practice-1", course_id: "course-1", learner_id: "learner-1", response_text: "I chose a smaller test.", submitted_at: "2026-11-18T12:00:00Z" });
   db.pll_feedback.push({ id: "feedback-1", course_id: "course-1", submission_id: "response-1", summary: "Good constraint analysis. Now ask what you can observe.", published_at: "2026-11-18T12:30:00Z" });
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   assert.ok(screen.getByText("of 2 requested responses shared"));
   fireEvent.click(screen.getByRole("button", { name: "Feedback" }));
   assert.ok(screen.getByRole("heading", { name: "Your work and feedback" }));
@@ -328,16 +334,16 @@ test("ungraded responses and published feedback are discoverable in Feedback", a
 
 test("protected design preview distinguishes fictional states and navigates to feedback", () => {
   render(React.createElement(SyntheticStudio));
-  assert.ok(screen.getByText(/This is a design preview, not a signed-in course/));
+  assert.ok(screen.getByText(/Fictional learner preview/));
   assert.ok(screen.getByRole("button", { name: "Starting learner" }));
-  assert.ok(screen.getByRole("heading", { name: /Start with curiosity/ }));
+  assert.ok(screen.getByRole("heading", { name: /From curiosity to a first move/ }));
   fireEvent.click(screen.getByRole("button", { name: "Example with feedback" }));
   assert.ok(screen.getByText("of 4 requested responses shared"));
   fireEvent.click(screen.getByRole("button", { name: "Feedback" }));
   assert.ok(screen.getByRole("heading", { name: "Your work and feedback" }));
   assert.ok(screen.getAllByText("Ungraded practice").length >= 1);
   assert.ok(screen.getByText(/What one observation would show whether/));
-  fireEvent.click(screen.getByRole("button", { name: "Practice choosing a direction" }));
+  fireEvent.click(screen.getByRole("button", { name: /View submitted work.*Compare Two Directions/ }));
   assert.ok(screen.getByText(/Your example reflection/));
   assert.equal(screen.queryByText(/Saving and sharing are disabled/), null);
 });
@@ -346,9 +352,10 @@ test("entry diagnostic explains the starting point and prepares a real ungraded 
   resetData();
   db.pll_activities[0].instructions = "[[entry-diagnostic]]";
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  await screen.findByText("No saved reflection yet");
   const review = screen.getByRole("button", { name: "Review my starting point" });
   assert.equal(review.disabled, true);
   const answers = [
@@ -380,7 +387,7 @@ test("direction lesson draft can be prepared for the actual LMS response without
   resetData();
   db.pll_activities[0].instructions = "[[project-direction-lesson]]";
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
   fireEvent.click(await screen.findByRole("button", { name: /My draft/ }));
@@ -401,9 +408,10 @@ test("two-direction comparison prepares a formative draft and respects overwrite
   resetData();
   db.pll_activities[0].instructions = "[[direction-comparison]]";
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  await screen.findByText("No saved comparison yet");
   const comparisonButton = screen.getByRole("button", { name: "Review my comparison" });
   assert.equal(comparisonButton.disabled, true);
   for (const index of ["A", "B"]) {
@@ -458,9 +466,10 @@ test("optional Gauntlet insight accompanies personal comparison without requirin
   resetData();
   db.pll_activities[0].instructions = "[[gauntlet-bridge]]\n\n[[direction-comparison]]";
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  await screen.findByText("No saved comparison yet");
   assert.ok(screen.getByRole("link", { name: /Open Project Launch Gauntlet/ }));
   const insight = screen.getByLabelText(/Optional: What did the Gauntlet/);
   fireEvent.change(insight, { target: { value: "Permission matters more than a fast public launch." } });
@@ -492,9 +501,10 @@ test("authenticated Module 2 First Move Card prepares but does not silently subm
   resetData();
   addModuleTwoActivity("First Move Card", "[[first-move-card]]");
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /First Move Card/ }));
+  await screen.findByText("No saved plan yet");
   const review = screen.getByRole("button", { name: "Review my First Move Card" });
   assert.equal(review.disabled, true);
   const prompts = [
@@ -522,35 +532,39 @@ test("authenticated Module 2 First Move Card prepares but does not silently subm
   assert.equal(db.pll_submissions.length, 0);
 });
 
-test("long First Move Card supports an explicit incomplete draft without pretending completion", async () => {
+test("First Move Card saves incomplete structured plans and restores fields without submission", async () => {
   resetData();
   addModuleTwoActivity("First Move Card", "[[first-move-card]]");
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
-  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
-  fireEvent.click(screen.getByRole("button", { name: /First Move Card/ }));
-  const prepare = screen.getByRole("button", { name: "Prepare working copy for Save draft" });
-  assert.equal(prepare.disabled, true);
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  fireEvent.click(within(screen.getByRole("navigation", { name: "Module lessons" })).getByRole("button", { name: /First Move Card/ }));
+  await screen.findByText("No saved plan yet");
   fireEvent.change(screen.getByLabelText(/My project direction/), { target: { value: "Try one drawing prompt" } });
-  assert.equal(prepare.disabled, false);
   assert.equal(screen.getByRole("button", { name: "Review my First Move Card" }).disabled, true);
-  fireEvent.click(prepare);
-  const response = screen.getByLabelText("Your practice reflection or question for feedback");
-  assert.match(response.value, /INCOMPLETE WORKING COPY/);
-  assert.match(response.value, /Try one drawing prompt/);
+  assert.ok(screen.getByText("Unsaved plan changes"));
+  fireEvent.click(screen.getAllByRole("button", { name: "Save plan draft" })[0]);
+  await screen.findByText("First Move Card saved privately");
+  assert.equal(db.pll_lesson_progress.length, 1);
+  assert.equal(db.pll_lesson_progress[0].lesson_key, "first-move-card-v1");
+  assert.equal(db.pll_lesson_progress[0].state.plan.direction, "Try one drawing prompt");
   assert.equal(db.pll_drafts.length, 0);
-  fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
-  await waitFor(() => assert.equal(db.pll_drafts.length, 1));
   assert.equal(db.pll_submissions.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+  fireEvent.click(within(screen.getByRole("navigation", { name: "Module lessons" })).getByRole("button", { name: /First Move Card/ }));
+  await screen.findByText("First Move Card saved privately");
+  assert.equal(screen.getByLabelText(/My project direction/).value, "Try one drawing prompt");
+  assert.equal(screen.getByRole("button", { name: "Review my First Move Card" }).disabled, true);
 });
 
 test("real-obstacle path transfers honest conditions and no invented attempt into ungraded draft", async () => {
   resetData();
   addModuleTwoActivity("Evidence or obstacle", "[[first-move-evidence]]");
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Evidence or obstacle/ }));
+  await screen.findByText("No saved evidence record yet");
   const review = screen.getByRole("button", { name: "Review my evidence and decision" });
   assert.equal(review.disabled, true);
   fireEvent.change(screen.getByLabelText(/Project direction \(or a change/), { target: { value: "Sketch a guide for one beginner" } });
@@ -656,9 +670,10 @@ test("separate authenticated feedback follow-up cannot overwrite an earlier fina
     learner_id: "learner-1", response_text: originalText, submitted_at: "2026-11-18T12:00:00Z" });
   window.confirm = () => true;
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Feedback revision follow-up/ }));
+  await screen.findByText("No saved revision yet");
   fireEvent.change(screen.getByLabelText("Original First Move Card action or relevant excerpt"),
     { target: { value: "Sketch one garden area before asking permission" } });
   fireEvent.click(screen.getByRole("radio", { name: /Yes, feedback has arrived/ }));
@@ -680,7 +695,13 @@ test("separate authenticated feedback follow-up cannot overwrite an earlier fina
   assert.match(draftText, /school's boundaries/);
   assert.equal(db.pll_submissions.length, 1, "A preparation action must not submit anything");
   assert.equal(db.pll_submissions[0].response_text, originalText);
-  fireEvent.click(screen.getByRole("button", { name: "Share with facilitator (final)" }));
+  const share = screen.getByRole("button", { name: "Share with facilitator (final)" });
+  assert.equal(share.disabled, true, "Unsaved structured changes must disable sharing");
+  assert.ok(screen.getByText("Save your structured activity draft above before sharing your final response."));
+  fireEvent.click(screen.getAllByRole("button", { name: "Save revision draft" })[0]);
+  await screen.findByText("Your revision is saved privately");
+  assert.equal(share.disabled, false, "A saved receipt must immediately agree with the share gate");
+  fireEvent.click(share);
   await waitFor(() => assert.equal(db.pll_submissions.length, 2));
   assert.equal(db.pll_submissions.find(row => row.activity_id === "first-card").response_text, originalText);
   assert.equal(db.pll_submissions.find(row => row.activity_id === "revision-follow-up").response_text, draftText);
@@ -770,7 +791,7 @@ test("source-only Module 2 foundation markers render in a hypothetical authentic
   addModuleTwoActivity("First-step foundations",
     "[[first-step-mini-lesson]]\n\n[[maya-garden-model]]\n\n[[first-step-checks]]");
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /First-step foundations/ }));
   assert.ok(screen.getByRole("heading", { name: "What makes a first step feasible?" }));
@@ -822,9 +843,9 @@ test("new instructional introduction is first but not an outstanding response", 
     instructions: "Welcome: read this before practicing.", is_published: true,
   });
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   assert.ok(screen.getByText("of 2 requested responses shared"));
-  fireEvent.click(screen.getByRole("button", { name: "Begin exploring" }));
+  fireEvent.click(screen.getByRole("button", { name: "Begin Module 1" }));
   assert.ok(screen.getByText("Welcome: read this before practicing."));
   assert.match(screen.getByText(/no final shared response is required/i).textContent,
     /no final shared response/i);
@@ -837,7 +858,7 @@ test("after sharing a response, home returns the learner to the ordered pathway"
     learner_id: "learner-1", response_text: "I chose a smaller step.", submitted_at: "2026-11-18T12:00:00Z",
   });
   render(React.createElement(StudioPage));
-  await screen.findByRole("heading", { name: /Start with curiosity/ });
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
   fireEvent.click(screen.getByRole("button", { name: "Open module pathway" }));
   assert.ok(screen.getByRole("navigation", { name: "Module lessons" }));
   assert.ok(screen.getByRole("button", { name: /Practice choosing/ }));
@@ -854,14 +875,15 @@ test("held Launch Portfolio hides obsolete 30-point rubric across assignments an
   assert.ok(card);
   assert.match(card.textContent, /Assessment on hold/);
   assert.match(card.textContent, /final submission and grading are not available/);
-  assert.doesNotMatch(card.textContent, /30 points/);
+  assert.doesNotMatch(card.textContent, /30\s+(?:possible\s+)?points|Ungraded practice/);
+  assert.match(card.textContent, /rubric under review/);
   const brief = screen.getByRole("heading", { name: "Direction Brief" }).closest("article");
-  assert.match(brief.textContent, /10 points/, "Other graded rubrics remain visible");
+  assert.match(brief.textContent, /10 possible points/, "Other graded rubrics remain visible");
 
   fireEvent.click(screen.getByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /Launch Portfolio/ }));
   assert.equal(screen.queryByText("How your work will be evaluated"), null);
-  assert.match(screen.getByRole("status").textContent, /obsolete rubric is hidden/);
+  assert.match(screen.getByRole("status").textContent, /academic 60-point rubric is awaiting configuration/);
   assert.equal(screen.queryByRole("heading", { name: /Proposed Launch Portfolio assessment/ }), null);
   assert.equal(screen.getByRole("button", { name: "Submit final response" }).disabled, true);
   assert.equal(screen.getByRole("button", { name: "Save draft" }).disabled, false);
@@ -902,7 +924,8 @@ test("learner can read the configured academic rubric with final submission stil
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /^Launch Portfolio/ }));
-  assert.match(screen.getByRole("status").textContent, /academic 60-point rubric is configured/);
+  assert.match(screen.getByRole("status").textContent, /Final submission and scoring are on hold/);
+  assert.ok(screen.getByText(/Day 7 is the preparation milestone/));
   const rubric = screen.getByRole("region", { name: /Proposed Launch Portfolio assessment — 60 points/ });
   assert.equal(rubric.querySelectorAll("dt").length, 16);
   assert.equal(screen.getByRole("button", { name: "Submit final response" }).disabled, true);
@@ -928,8 +951,12 @@ test("feedback shows a complete published score and omits instructional activiti
   });
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Feedback" }));
-  assert.ok(screen.getByText(/8 \/ 10 points/));
-  assert.equal(screen.queryByRole("button", { name: "Module 1 Introduction" }), null);
+  const graded = screen.getByRole("heading", { name: "Direction Brief" }).closest("article");
+  assert.ok(within(graded).getByText(/8 \/ 10 points/));
+  assert.ok(within(graded).getByText("80% · points earned"));
+  assert.ok(within(graded).getByRole("meter", { name: "Reasoning score" }));
+  assert.equal(screen.queryByRole("heading", { name: "Module 1 Introduction" }), null);
+  assert.equal(screen.queryByRole("button", { name: /Module 1 Introduction/ }), null);
 });
 
 
@@ -944,14 +971,20 @@ test("approved rubric and backend release status enable the Portfolio learner su
       position: index + 1, title: rubric.title, description: rubric.evidence, maximum_points: 15,
     });
   }
+  window.confirm = () => true;
   render(React.createElement(StudioPage));
   fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
   fireEvent.click(screen.getByRole("button", { name: /^Launch Portfolio/ }));
   fireEvent.change(screen.getByLabelText("Your project reasoning or response"), { target: { value: "Synthetic Portfolio evidence." } });
   const rubric = screen.getByRole("region", { name: /Launch Portfolio assessment — 60 points/ });
   assert.equal(rubric.querySelectorAll("dt").length, 16);
+  assert.ok(screen.getByText(/Submit your final Launch Portfolio by Module 2, Day 7/));
   assert.equal(screen.getByRole("button", { name: "Submit final response" }).disabled, false);
-  assert.equal(calls.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Submit final response" }));
+  await screen.findByRole("region", { name: "Your submitted work" });
+  assert.equal(db.pll_submissions.length, 1);
+  assert.equal(db.pll_submissions[0].learner_id, "learner-1");
+  assert.equal(db.pll_submissions[0].activity_id, "launch-portfolio-1");
 });
 
 test("approved Portfolio review publishes all four academic grades and feedback", async () => {
@@ -972,7 +1005,12 @@ test("approved Portfolio review publishes all four academic grades and feedback"
     submitted_at: "2026-11-18T12:00:00Z" });
   window.confirm = () => true;
   render(React.createElement(StudioPage));
-  fireEvent.click(await screen.findByRole("button", { name: "Review submissions" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Launch Portfolio/ }));
+  assert.ok(screen.getByText(/Use Review submissions to score each criterion and publish feedback/));
+  assert.ok(screen.getByText(/Learners submit the final Launch Portfolio by Module 2, Day 7/));
+  assert.equal(screen.queryByRole("button", { name: "Submit final response" }), null);
+  fireEvent.click(screen.getByRole("button", { name: "Review submissions" }));
   fireEvent.change(screen.getByLabelText("Submission to review"), { target: { value: "portfolio-qa" } });
   const points = [15, 10, 5, 0];
   academicLaunchPortfolioRubric.forEach((criterion, index) => {
@@ -986,4 +1024,465 @@ test("approved Portfolio review publishes all four academic grades and feedback"
   const review = calls.find(call => call.name === "pll_publish_review");
   assert.deepEqual(review.values.p_scores.map(score => score.points), points);
   assert.equal(review.values.p_summary, "QA feedback about the evidence.");
+
+  cleanup();
+  currentUserId = "learner-1";
+  db.pll_memberships = [{ course_id: "course-1", user_id: currentUserId, member_role: "learner" }];
+  // Restoring a hold blocks new writes without hiding prior published scores.
+  db.portfolioOpen = false;
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Feedback", exact: true }));
+  assert.ok(screen.getByText("QA feedback about the evidence."));
+  assert.ok(screen.getByText("30 / 60 points"));
+  const scores = screen.getByRole("list", { name: "Rubric scores" });
+  assert.equal(within(scores).getAllByRole("listitem").length, 4);
+});
+
+
+test("Ari checklist is a separate ungraded artifact that prepares and saves only on explicit learner actions", async () => {
+  resetData();
+  addModuleTwoActivity("First Move Studio", "[[first-move-studio]]");
+  render(React.createElement(StudioPage));
+  await screen.findByRole("heading", { name: /From curiosity to a first move/ });
+  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /First Move Studio/ }));
+  await screen.findByText("No saved scenario yet");
+  const labels = [
+    "Purpose and learning question", "Resources and permission", "Safe, bounded action",
+    "Observable evidence and its limit", "Constraint and fallback", "Privacy and sharing",
+  ];
+  for (const label of labels) {
+    fireEvent.change(screen.getByLabelText(new RegExp(label)), { target: { value: "Reasoned scenario note: " + label } });
+  }
+  const prepareName = "Use this checklist in my course response";
+  assert.equal(screen.queryByRole("button", { name: prepareName }), null);
+  for (const [step, choice] of [1, 0, 1].entries()) {
+    fireEvent.click(screen.getAllByRole("radio")[choice]);
+    fireEvent.click(screen.getByRole("button", { name: "Show feedback" }));
+    if (step < 2) fireEvent.click(screen.getByRole("button", { name: "Next decision" }));
+  }
+  const prepare = screen.getByRole("button", { name: prepareName });
+  fireEvent.click(prepare);
+  const response = screen.getByLabelText("Your practice reflection or question for feedback");
+  assert.match(response.value, /ARI FIRST-ACTION CHECKLIST/);
+  assert.match(response.value, /not evidence of my own project attempt/);
+  assert.match(response.value, /Privacy and sharing/);
+  assert.equal(db.pll_drafts.length, 0);
+  assert.equal(db.pll_submissions.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() => assert.equal(db.pll_drafts.length, 1));
+  assert.equal(db.pll_drafts[0].activity_id, "m2-activity");
+  assert.equal(db.pll_submissions.length, 0);
+});
+
+test("faculty preview checklist permits reading and copying but not course response preparation", () => {
+  render(React.createElement(FirstMoveStudio, { review: true }));
+  for (const label of ["Purpose and learning question", "Resources and permission", "Safe, bounded action",
+    "Observable evidence and its limit", "Constraint and fallback", "Privacy and sharing"]) {
+    fireEvent.change(screen.getByLabelText(new RegExp(label)), { target: { value: "Practice note" } });
+  }
+  for (const [step, choice] of [1, 0, 1].entries()) {
+    fireEvent.click(screen.getAllByRole("radio")[choice]);
+    fireEvent.click(screen.getByRole("button", { name: "Show feedback" }));
+    if (step < 2) fireEvent.click(screen.getByRole("button", { name: "Next decision" }));
+  }
+  assert.match(screen.getByLabelText(/Your scenario checklist/).value, /ARI FIRST-ACTION CHECKLIST/);
+  assert.equal(screen.queryByRole("button", { name: /Use this checklist in my course response/ }), null);
+});
+
+
+test("unsaved course response survives cancelled navigation and is not silently submitted", async () => {
+  resetData();
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  const response = screen.getByLabelText("Your practice reflection or question for feedback");
+  fireEvent.change(response, { target: { value: "My unsaved reasoning." } });
+  assert.ok(screen.getByText(/Unsaved response changes/));
+  let prompts = 0;
+  window.confirm = () => { prompts++; return false; };
+  fireEvent.click(screen.getByRole("button", { name: /Direction Brief/ }));
+  assert.equal(response.value, "My unsaved reasoning.");
+  fireEvent.click(screen.getByRole("button", { name: "Resources" }));
+  assert.equal(response.value, "My unsaved reasoning.");
+  assert.equal(prompts, 2);
+  assert.equal(db.pll_drafts.length, 0);
+  assert.equal(db.pll_submissions.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() => assert.ok(screen.getByText("Your draft was saved.")));
+  assert.equal(screen.queryByText(/Unsaved response changes/), null);
+  fireEvent.click(screen.getByRole("button", { name: /Direction Brief/ }));
+  assert.equal(prompts, 2, "A saved response should not trigger the discard prompt");
+  fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  assert.equal(screen.getByLabelText("Your practice reflection or question for feedback").value, "My unsaved reasoning.");
+  assert.equal(db.pll_submissions.length, 0);
+});
+
+test("confirming discard returns to the previously saved response rather than silently saving", async () => {
+  resetData();
+  db.pll_drafts.push({ id: "saved-draft", activity_id: "practice-1", course_id: "course-1", learner_id: "learner-1", response_text: "Previously saved work" });
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  fireEvent.change(screen.getByLabelText("Your practice reflection or question for feedback"), { target: { value: "Uncommitted edit" } });
+  window.confirm = () => true;
+  fireEvent.click(screen.getByRole("button", { name: "Resources" }));
+  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+  assert.equal(screen.getByLabelText("Your practice reflection or question for feedback").value, "Previously saved work");
+  assert.equal(db.pll_drafts[0].response_text, "Previously saved work");
+  assert.equal(db.pll_submissions.length, 0);
+});
+
+
+test("module orientation identifies sequence and activity type without implying mastery", async () => {
+  resetData();
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  const context = document.querySelector(".lesson-context");
+  assert.match(context.textContent, /Module 1 · Discover & Define/);
+  assert.match(context.textContent, /Activity 1 of 2 in this module · Ungraded response/);
+  assert.match(screen.getByRole("navigation", { name: "Module lessons" }).textContent, /Ungraded response/);
+  fireEvent.click(screen.getByRole("button", { name: /Direction Brief/ }));
+  assert.match(document.querySelector(".lesson-context").textContent, /Activity 2 of 2 in this module · Graded assignment/);
+  assert.equal(db.pll_submissions.length, 0);
+});
+
+
+test("authored reading emphasis is retained without rendering arbitrary HTML", () => {
+  const { LessonText } = require("./lesson-text.tsx");
+  render(React.createElement(LessonText, {
+    text: "## **Decision lenses**\n\n**Relevance:** Why does it matter?\n\n- **Scope:** Focus the idea.\n\n1. **Feasibility:** Check constraints.\n\nLiteral <img src=x onerror=alert(1)>."
+  }));
+  assert.equal(screen.getByRole("heading", { name: "Decision lenses" }).querySelector("strong").textContent, "Decision lenses");
+  for (const label of ["Relevance:", "Scope:", "Feasibility:"]) {
+    assert.equal(screen.getByText(label).tagName, "STRONG");
+  }
+  assert.ok(screen.getByText("Literal <img src=x onerror=alert(1)>."));
+  assert.equal(document.querySelector("img"), null);
+});
+
+
+test("revision distinguishes a pending question from feedback actually received", () => {
+  render(React.createElement(FirstMoveRevision));
+  fireEvent.click(screen.getByRole("radio", { name: /Not yet; I am still waiting/ }));
+  fireEvent.change(screen.getByLabelText("What question are you waiting to have answered?"), { target: { value: "Is a sketch enough?" } });
+  fireEvent.click(screen.getByRole("radio", { name: /Yes, feedback has arrived/ }));
+  const received = screen.getByLabelText(/What feedback did you actually receive/);
+  assert.equal(received.value, "");
+  fireEvent.change(received, { target: { value: "Check permission first." } });
+  fireEvent.click(screen.getByRole("radio", { name: /Not yet; I am still waiting/ }));
+  assert.equal(screen.getByLabelText("What question are you waiting to have answered?").value, "Is a sketch enough?");
+  assert.doesNotMatch(screen.getByLabelText("Working note (copy if you need to leave)").value, /Check permission first/);
+});
+
+test("evidence separates received feedback and pending questions when switching routes", () => {
+  render(React.createElement(FirstMoveEvidence));
+  fireEvent.click(screen.getByRole("radio", { name: /Not yet—I will record a question/ }));
+  fireEvent.change(screen.getByLabelText("What question is still waiting for feedback?"), { target: { value: "May I use a paper model?" } });
+  fireEvent.click(screen.getByRole("radio", { name: /Yes, I can describe what someone said/ }));
+  const received = screen.getByLabelText("What feedback did you actually receive?");
+  assert.equal(received.value, "");
+  fireEvent.change(received, { target: { value: "Use an anonymous sketch." } });
+  fireEvent.click(screen.getByRole("radio", { name: /Not yet—I will record a question/ }));
+  assert.equal(screen.getByLabelText("What question is still waiting for feedback?").value, "May I use a paper model?");
+});
+
+test("worked and transfer scenario field hints are accessible descriptions", () => {
+  render(React.createElement(MayaGardenModel));
+  assert.equal(screen.getByLabelText("Purpose").getAttribute("aria-describedby") !== null, true);
+  assert.equal(document.getElementById(screen.getByLabelText("Purpose").getAttribute("aria-describedby")).textContent, "What is Maya trying to improve?");
+  cleanup();
+  render(React.createElement(FirstMoveStudio));
+  const field = screen.getByLabelText(/Purpose and learning question/);
+  assert.equal(document.getElementById(field.getAttribute("aria-describedby")).textContent, "What does Ari want to find out about the count-in?");
+});
+
+
+test("comparison saves partial structured fields privately and restores them after leaving", async () => {
+  resetData();
+  db.pll_activities[0].instructions = "[[direction-comparison]]";
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  await screen.findByText("No saved comparison yet");
+  const directions = screen.getAllByLabelText("Possible project direction");
+  fireEvent.change(directions[0], { target: { value: "A paper garden plan" } });
+  fireEvent.change(directions[1], { target: { value: "A full garden redesign" } });
+  assert.ok(screen.getByText("Unsaved comparison changes"));
+  window.confirm = () => false;
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+  assert.equal(screen.getAllByLabelText("Possible project direction")[0].value, "A paper garden plan");
+  const lowerSave = screen.getAllByRole("button", { name: "Save comparison draft" })[1];
+  const localControls = lowerSave.closest(".private-draft-actions");
+  assert.ok(within(localControls).getByText("Changes have not been saved."));
+  fireEvent.click(lowerSave);
+  await screen.findByText("Comparison draft saved privately");
+  assert.ok(within(localControls).getByText("✓ All current fields are saved privately."));
+  assert.equal(lowerSave.disabled, true);
+  assert.equal(db.pll_lesson_progress.length, 1);
+  assert.equal(db.pll_lesson_progress[0].lesson_key, "direction-comparison-v1");
+  assert.equal(db.pll_lesson_progress[0].state.ideas[1].direction, "A full garden redesign");
+  assert.equal(db.pll_drafts.length, 0);
+  assert.equal(db.pll_submissions.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  await screen.findByText("Comparison draft saved privately");
+  assert.equal(screen.getAllByLabelText("Possible project direction")[0].value, "A paper garden plan");
+  assert.equal(screen.getAllByLabelText("Possible project direction")[1].value, "A full garden redesign");
+  fireEvent.change(screen.getAllByLabelText("Possible project direction")[1], { target: { value: "A revised second direction" } });
+  fireEvent.click(screen.getAllByRole("button", { name: "Save comparison draft" })[0]);
+  await screen.findByText("Comparison draft saved privately");
+  assert.equal(db.pll_lesson_progress.length, 1);
+  assert.equal(db.pll_lesson_progress[0].state.ideas[1].direction, "A revised second direction");
+});
+
+test("shared comparison does not present editable structured inputs as the final record", async () => {
+  resetData();
+  db.pll_activities[0].instructions = "[[direction-comparison]]";
+  db.pll_submissions.push({ id: "comparison-final", course_id: "course-1", activity_id: "practice-1", learner_id: "learner-1", response_text: "Final comparison record", submitted_at: "2026-11-25T18:00:00Z" });
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  assert.ok(screen.getByText("Your comparison has been shared. See your final response and feedback below."));
+  assert.equal(screen.queryByLabelText("Possible project direction"), null);
+  assert.ok(screen.getByText("Final comparison record"));
+});
+
+
+test("module outline can collapse for focused reading without losing the active lesson", async () => {
+  resetData();
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  fireEvent.click(screen.getByRole("button", { name: /Practice choosing/ }));
+  const collapse = screen.getByRole("button", { name: "Hide module outline" });
+  assert.equal(collapse.getAttribute("aria-expanded"), "true");
+  fireEvent.click(collapse);
+  const expand = screen.getByRole("button", { name: "Show module outline" });
+  assert.equal(expand.getAttribute("aria-expanded"), "false");
+  assert.equal(document.getElementById(expand.getAttribute("aria-controls")).hidden, true);
+  assert.ok(screen.getByRole("heading", { name: "Practice choosing" }));
+  fireEvent.click(expand);
+  assert.equal(screen.getByRole("button", { name: /Practice choosing/ }).getAttribute("aria-current"), "page");
+});
+
+
+test("revision draft restores pending questions without claiming actual feedback", async () => {
+  resetData();
+  addModuleTwoActivity("Revision follow-up", "[[first-move-revision]]");
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  const open = () => fireEvent.click(within(screen.getByRole("navigation", { name: "Module lessons" })).getByRole("button", { name: /Revision follow-up/ }));
+  open();
+  await screen.findByText("No saved revision yet");
+  fireEvent.click(screen.getByRole("radio", { name: /Not yet; I am still waiting/ }));
+  fireEvent.change(screen.getByLabelText("What question are you waiting to have answered?"), { target: { value: "May I use a paper model?" } });
+  fireEvent.click(screen.getAllByRole("button", { name: "Save revision draft" })[0]);
+  await screen.findByText("Your revision is saved privately");
+  assert.equal(db.pll_lesson_progress[0].state.receivedFeedback, "");
+  assert.equal(db.pll_submissions.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+  open();
+  await screen.findByText("Your revision is saved privately");
+  assert.equal(screen.getByLabelText("What question are you waiting to have answered?").value, "May I use a paper model?");
+  assert.equal(screen.getByRole("button", { name: "Review my feedback decision" }).disabled, true);
+  fireEvent.click(screen.getByRole("radio", { name: /Yes, feedback has arrived/ }));
+  assert.equal(screen.getByLabelText(/What feedback did you actually receive/).value, "");
+});
+
+test("evidence draft restores the selected obstacle route and its actual details", async () => {
+  resetData();
+  addModuleTwoActivity("Evidence or obstacle", "[[first-move-evidence]]");
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  const open = () => fireEvent.click(within(screen.getByRole("navigation", { name: "Module lessons" })).getByRole("button", { name: /Evidence or obstacle/ }));
+  open();
+  await screen.findByText("No saved evidence record yet");
+  fireEvent.click(screen.getByRole("radio", { name: /A genuine obstacle prevented/ }));
+  fireEvent.change(screen.getByLabelText(/What actually blocked the planned action/), { target: { value: "School permission was not available." } });
+  fireEvent.click(screen.getAllByRole("button", { name: "Save evidence draft" })[0]);
+  await screen.findByText("Your evidence record is saved privately");
+  assert.equal(db.pll_lesson_progress[0].state.route, "obstacle");
+  assert.equal(db.pll_submissions.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+  open();
+  await screen.findByText("Your evidence record is saved privately");
+  assert.equal(screen.getByLabelText(/What actually blocked the planned action/).value, "School permission was not available.");
+  assert.equal(screen.queryByLabelText(/What I actually did/), null);
+});
+
+
+test("Ari scenario restores the selected decision, feedback and partial checklist", async () => {
+  resetData();
+  addModuleTwoActivity("First Move Studio", "[[first-move-studio]]");
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  const open = () => fireEvent.click(within(screen.getByRole("navigation", { name: "Module lessons" })).getByRole("button", { name: /First Move Studio/ }));
+  open();
+  await screen.findByText("No saved scenario yet");
+  fireEvent.click(screen.getAllByRole("radio")[1]);
+  fireEvent.click(screen.getByRole("button", { name: "Show feedback" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next decision" }));
+  fireEvent.change(screen.getByLabelText(/Purpose and learning question/), { target: { value: "Test the count-in." } });
+  fireEvent.click(screen.getAllByRole("button", { name: "Save scenario draft" })[0]);
+  await screen.findByText("Scenario draft saved privately");
+  assert.equal(db.pll_lesson_progress[0].state.step, 1);
+  assert.equal(db.pll_submissions.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+  open();
+  await screen.findByText("Scenario draft saved privately");
+  assert.ok(screen.getByRole("heading", { name: "Use the result" }));
+  assert.equal(screen.getByLabelText(/Purpose and learning question/).value, "Test the count-in.");
+  fireEvent.click(screen.getByRole("button", { name: "Previous decision" }));
+  assert.equal(screen.getAllByRole("radio")[1].checked, true);
+  assert.ok(screen.getByText(/gives Ari a short sample/));
+});
+
+test("entry reflection restores a partial answer and confidence without grading or sharing", async () => {
+  resetData();
+  db.pll_activities[0].instructions = "[[entry-diagnostic]]";
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  const open = () => fireEvent.click(within(screen.getByRole("navigation", { name: "Module lessons" })).getByRole("button", { name: /Practice choosing/ }));
+  open();
+  await screen.findByText("No saved reflection yet");
+  fireEvent.change(screen.getByLabelText(/Two interests, questions, or problems/), { target: { value: "Music and gardens" } });
+  fireEvent.click(screen.getByRole("radio", { name: "3" }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Save reflection draft" })[0]);
+  await screen.findByText("Reflection saved privately");
+  assert.equal(db.pll_submissions.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+  open();
+  await screen.findByText("Reflection saved privately");
+  assert.equal(screen.getByLabelText(/Two interests, questions, or problems/).value, "Music and gardens");
+  assert.equal(screen.getByRole("radio", { name: "3" }).checked, true);
+});
+
+test("exit reflection restores an intended next move as a private draft", async () => {
+  resetData();
+  addModuleTwoActivity("Your Next Move", "[[level-two-exit-check]]");
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Modules" }));
+  const open = () => fireEvent.click(within(screen.getByRole("navigation", { name: "Module lessons" })).getByRole("button", { name: /Your Next Move/ }));
+  open();
+  await screen.findByText("No saved reflection yet");
+  fireEvent.click(screen.getByRole("radio", { name: "Pause and reconsider my direction" }));
+  fireEvent.change(screen.getByLabelText(/Name the smallest possible step/), { target: { value: "Review my plan privately." } });
+  fireEvent.click(screen.getAllByRole("button", { name: "Save reflection draft" })[0]);
+  await screen.findByText("Reflection saved privately");
+  assert.equal(db.pll_submissions.length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+  fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+  open();
+  await screen.findByText("Reflection saved privately");
+  assert.equal(screen.getByRole("radio", { name: "Pause and reconsider my direction" }).checked, true);
+  assert.equal(screen.getByLabelText(/Name the smallest possible step/).value, "Review my plan privately.");
+});
+
+
+test("learning records distinguish private drafts from published grades and exclude other learners", async () => {
+  resetData();
+  db.pll_activities[0].slug = "entry-diagnostic";
+  db.pll_activities.push({ id: "comparison-1", course_id: "course-1", module_id: "module-1", slug: "direction-comparison", title: "Compare Two Directions", instructions: "Compare options.", is_published: true });
+  db.pll_lesson_progress.push(
+    { activity_id: "comparison-1", course_id: "course-1", learner_id: "learner-1", lesson_key: "direction-comparison-v1", state: {} },
+    { activity_id: "practice-1", course_id: "course-1", learner_id: "another-learner", lesson_key: "other-v1", state: {} }
+  );
+  db.pll_submissions.push({ id: "graded-submission-1", activity_id: "graded-1", course_id: "course-1", learner_id: "learner-1", response_text: "My reasoning.", submitted_at: "2026-11-18T12:00:00Z" });
+  db.pll_feedback.push({ id: "feedback-1", submission_id: "graded-submission-1", course_id: "course-1", summary: "Keep the original feedback.", published_at: "2026-11-18T12:00:00Z" });
+  db.pll_rubric_scores.push({ id: "score-1", course_id: "course-1", submission_id: "graded-submission-1", criterion_id: "criterion-1", awarded_points: 8, criterion_note: "Explain the reason." });
+  render(React.createElement(StudioPage));
+  fireEvent.click(await screen.findByRole("button", { name: "Feedback" }));
+  const comparison = (await screen.findByRole("heading", { name: "Compare Two Directions" })).closest("article");
+  await within(comparison).findByText("Private draft saved");
+  const graded = screen.getByRole("heading", { name: "Direction Brief" }).closest("article");
+  assert.ok(within(graded).getByText("80% · points earned"));
+  assert.ok(within(graded).getByText("Keep the original feedback."));
+  assert.ok(within(graded).getByRole("meter", { name: "Reasoning score" }));
+  const practice = screen.getByRole("heading", { name: "Practice choosing" }).closest("article");
+  assert.ok(within(practice).getByText("No final response shared"));
+  assert.equal(calls.filter(call => call.kind === "insert" || call.kind === "update").length, 0);
+});
+
+test("faculty review offers a bypass and shows Portfolio preparation without reporting enrolled availability", () => {
+  render(React.createElement(ReviewStudio));
+  const skip = screen.getByRole("link", { name: "Skip to course content" });
+  fireEvent.click(skip);
+  assert.equal(document.activeElement.id, "review-content");
+
+  fireEvent.click(screen.getByRole("button", { name: "Open first activity" }));
+  assert.match(document.activeElement.textContent, /Module 1 Introduction/);
+  const outline = screen.getByRole("navigation", { name: "Module lessons" });
+  assert.equal(within(outline).queryAllByRole("button").length, 19);
+  assert.ok(within(outline).getByRole("button", { name: /Practice choosing a direction.*Optional practice/ }));
+  fireEvent.click(within(outline).getByRole("button", { name: /Launch Portfolio.*Read-only assessment preview/ }));
+  assert.equal(document.activeElement.id, "review-lesson-title");
+  assert.equal(skip.getAttribute("href"), "#review-lesson-title");
+  const lesson = screen.getByRole("region", { name: "Lesson content" });
+  const availability = within(lesson).getByText(/The enrolled course shows current submission and scoring availability/);
+  const template = within(lesson).getByRole("link", { name: /Download the Launch Portfolio template/ });
+  assert.ok(availability.compareDocumentPosition(template) & window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(within(lesson).getAllByRole("heading", { name: "Launch Portfolio", exact: true }).length, 1);
+  assert.equal(within(lesson).getAllByText(/^Criterion [1-4]:/).length, 4);
+
+  fireEvent.click(screen.getByRole("button", { name: "Resources" }));
+  assert.equal(document.activeElement.id, "review-content");
+  const readings = screen.getByRole("heading", { name: "Assigned readings" });
+  const videos = screen.getByRole("heading", { name: "Course videos and transcripts" });
+  assert.ok(readings.compareDocumentPosition(videos) & window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(screen.getByRole("heading", { name: "Worksheets and templates" }));
+  assert.equal(screen.queryByText(/Resources will appear here/), null);
+});
+
+test("reviewer Next lesson opens all eighteen activities in the approved order", () => {
+  render(React.createElement(ReviewStudio));
+  fireEvent.click(screen.getByRole("button", { name: "Open first activity" }));
+  const lesson = screen.getByRole("region", { name: "Lesson content" });
+  const expected = [
+    "Module 1 Introduction — Discover & Define", "Your Starting Point", "From Curiosity to a Project Direction",
+    "Practice choosing a direction", "Compare Two Directions", "Project Direction Brief",
+    "Module 1 Conclusion — Carry Your Direction Forward",
+    "Module 2 Introduction — Plan & Launch", "Learn — What Makes a First Step Feasible?",
+    "Observe — Maya's Garden Plan", "Practice — Check Your Understanding", "First Move Studio",
+    "Create — First Move Card", "Respond — Feedback and Revision", "Act or Document a Real Barrier",
+    "Launch Portfolio", "Module 2 Conclusion — What Your First Move Taught You",
+    "Your Next Move — Confidence, Evidence & Commitment",
+  ];
+  for (const [index, title] of expected.entries()) {
+    const heading = within(lesson).getByRole("heading", { level: 2, name: title });
+    assert.equal(document.activeElement, heading, title);
+    const selected = screen.getByRole("navigation", { name: "Module lessons" }).querySelector('[aria-current="page"]');
+    assert.ok(selected.textContent.includes(title));
+    if (index + 1 < expected.length) fireEvent.click(within(lesson).getByRole("button", { name: "Next lesson" }));
+  }
+  assert.ok(within(lesson).getByRole("button", { name: "Review assignments" }));
+});
+
+test("narrow reviewer keeps the outline discoverable and collapses it after selecting a lesson", () => {
+  const original = window.matchMedia;
+  window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  try {
+    render(React.createElement(ReviewStudio));
+    fireEvent.click(screen.getByRole("button", { name: "Modules" }));
+    let toggle = screen.getByRole("button", { name: "Hide module outline" });
+    assert.equal(toggle.getAttribute("aria-expanded"), "true");
+    fireEvent.click(screen.getByRole("button", { name: /Module 1 Introduction/ }));
+    toggle = screen.getByRole("button", { name: "Show module outline" });
+    assert.equal(toggle.getAttribute("aria-expanded"), "false");
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: /Your Starting Point/ }));
+    assert.equal(document.activeElement.textContent, "Your Starting Point");
+    assert.equal(toggle.getAttribute("aria-expanded"), "false");
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+    fireEvent.click(screen.getByRole("button", { name: "View the module map" }));
+    assert.ok(screen.getByRole("heading", { name: "Choose a lesson" }));
+    assert.equal(screen.getByRole("button", { name: "Hide module outline" }).getAttribute("aria-expanded"), "true");
+  } finally {
+    window.matchMedia = original;
+  }
 });
