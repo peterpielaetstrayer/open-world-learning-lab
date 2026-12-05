@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { routePasswordEmail } from "@/lib/password-email";
 import { browserSupabase } from "@/lib/supabase-browser";
 
@@ -51,7 +52,7 @@ export default function LoginPage() {
       if (resetError && resetError.code !== "email_address_not_authorized") {
         throw new Error("The reset email could not be sent. Contact the course administrator if access is urgent.");
       }
-      setNotice("If a reset link can be sent to this address, it will arrive by email. Open it in this same browser.");
+      setNotice("If a recovery email can be sent to this address, it will arrive shortly. Enter its verification code on the account setup page, or open its reset link in this same browser.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Password reset failed.");
     } finally {
@@ -79,7 +80,7 @@ export default function LoginPage() {
           />
           </>}
           <button className="feedback-button" type="submit" disabled={working}>
-            {working ? (recovering ? "Requesting…" : "Signing in…") : (recovering ? "Send reset link" : "Sign in")}
+            {working ? (recovering ? "Requesting…" : "Signing in…") : (recovering ? "Send recovery email" : "Sign in")}
           </button>
         </form>
         <button type="button" className="text-button" disabled={working} onClick={() => {
@@ -92,6 +93,7 @@ export default function LoginPage() {
         </button>
         {notice && <p role="status" className="form-success">{notice}</p>}
         {error && <p role="alert" className="form-error">{error}</p>}
+        <p><Link href="/account-setup">Have an invitation or recovery code? Verify your account.</Link></p>
         <p className="form-note">
           Accounts are provided to invited course participants and reviewers.
           Public registration is not available.
